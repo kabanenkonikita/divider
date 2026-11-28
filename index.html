@@ -135,11 +135,20 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .multiply-figure .under-line,.addition-figure .under-line{left:var(--cell);right:0}
 @media(max-width:739px){.multiply-figure,.addition-figure{margin-left:auto;margin-right:auto}.check-notebook{overflow-x:auto}}
 
+
+/* Separate no-hints exercise mode; lesson steps remain unchanged. */
+.mode-nav{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin-bottom:14px}
+.mode-now,.mode-action{border-radius:12px;padding:9px 13px;font-weight:780;font-size:13px}
+.mode-now{background:#ddeafb;color:#1b59ae;border:1px solid #a9c7f7}
+.mode-action{background:white;border:1px solid #c9d9ed;color:#285587;text-decoration:none}
+.mode-action:hover{background:#eaf3ff}
+@media(max-width:739px){.mode-nav{margin:2px 0 8px;gap:6px}.mode-now,.mode-action{font-size:11px;padding:7px 9px}}
 </style>
 </head>
 <body>
 <div class="shell">
- <header class="top"><div class="brand"><div class="brand-icon">÷</div><div><h1>Деление уголком</h1><p>Настоящие тетрадные клетки · сначала учимся, потом решаем сами</p></div></div><span class="pill">Версия 5.3 · разряды и переносы</span></header>
+ <header class="top"><div class="brand"><div class="brand-icon">÷</div><div><h1>Деление уголком</h1><p>Настоящие тетрадные клетки · сначала учимся, потом решаем сами</p></div></div><span class="pill">Версия 5.5 · режим тренировки для iPhone</span></header>
+ <nav class="mode-nav" aria-label="Выбор режима"><span class="mode-now">📘 Уроки и объяснения</span><a class="mode-action" href="./practice.html">✏️ Свободная тренировка: 1–7 цифр на 1–4 цифры →</a></nav>
  <div class="layout"><aside class="sidebar"><div class="sidebar-top">Путь обучения</div><div class="level-list" id="levels"></div><div class="side-bottom">Все цифры вводятся <b>прямо в клетках</b>. Ошибку можно исправить. Каждый пример заканчивается проверкой умножением.</div></aside>
  <main class="main"><div class="eyebrow" id="sectionTitle"></div><h2 id="levelTitle"></h2><p class="lede" id="levelDesc"></p><div class="toolbar"><div class="chapter" id="chapter"></div><button class="minor-button" id="restart">↻ Начать уровень заново</button></div><div class="progress"><span id="progressFill"></span></div><section id="mainContent" aria-live="polite"></section></main></div>
 </div>

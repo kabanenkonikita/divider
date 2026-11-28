@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2467dd">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Деление">
+<meta name="description" content="Свободная тренировка деления уголком: ввод чисел в клетках и проверка по желанию.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<title>Свободная тренировка — деление уголком</title>
+<style>
+:root{--ink:#192f52;--muted:#607595;--primary:#2465d9;--grid:#c7dcfa;--cell:42px;--green:#087a59;--red:#b9314d}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#eff4fc;color:var(--ink);font:16px/1.45 system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.5}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #6ca2fe;outline-offset:2px}
+.page{max-width:1220px;margin:0 auto;padding:18px 18px 45px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}
+.brand{display:flex;align-items:center;gap:11px}.logo{width:45px;height:45px;border-radius:13px;background:#2369e9;color:white;display:grid;place-items:center;font-size:26px;font-weight:800}
+h1{font-size:23px;line-height:1.2;margin:0}.subtitle{color:var(--muted);font-size:12px;margin:3px 0 0}
+.nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.nav a{text-decoration:none;border:1px solid #ccdbf2;border-radius:11px;padding:9px 12px;font-size:13px;font-weight:800;color:#315d94;background:white}.nav .selected{background:#ddecff;border-color:#a5c4fb;color:#1655c1}
+.panel{background:white;border:1px solid #dce7f5;border-radius:20px;padding:20px;box-shadow:0 8px 24px #19416a0e}
+.settings{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:18px}.setting{min-width:148px;flex:1 1 148px}.setting:nth-child(4){flex:2 1 185px}
+.setting label{display:block;font-size:12px;font-weight:800;color:#486487;margin-bottom:5px}
+.setting select{width:100%;border:1px solid #c5d7f2;border-radius:10px;padding:10px 32px 10px 10px;background:white;color:var(--ink);min-height:46px}
+button.primary{border:1px solid #1f5fcb;background:var(--primary);color:white;padding:11px 17px;border-radius:11px;font-weight:800;min-height:46px}
+button.primary:hover{background:#1557c6}button.secondary{border:1px solid #bcd0ec;background:white;color:#285788;padding:10px 14px;border-radius:10px;font-weight:750;min-height:44px}
+button.secondary:hover{background:#f1f6ff}.controls{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.headline{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:baseline;margin:10px 0 11px}.headline h2{font-size:27px;margin:0;letter-spacing:-.5px}.counter{font-size:12px;color:#6881a2}
+.status{border-radius:12px;padding:11px 13px;margin-top:14px;font-size:14px;font-weight:700;display:none}.status.visible{display:block}.status.good{background:#e1f8ed;color:#056744}.status.bad{background:#fff0f3;color:#a82943}.status.info{background:#eaf3ff;color:#27578f}.status>span{display:block;font-size:12px;font-weight:500;margin-top:4px}
+.sheet{border:1px solid #bdd5f7;border-radius:16px;overflow:hidden;background:#fff}.sheet-title{background:#f2f7ff;padding:11px 13px;font-size:12px;font-weight:800;color:#45678e;border-bottom:1px solid #d5e5f9;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.sheet-scroll{overflow:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;padding:21px 16px 20px;background:#fcfeff}
+.division-work{width:max-content;max-width:none;margin:0 auto;display:flex;align-items:flex-start;justify-content:center}
+.left-work,.right-work{display:grid;grid-auto-rows:var(--cell);position:relative;width:max-content;align-content:start}.left-work{grid-template-columns:repeat(var(--lc),var(--cell))}.right-work{grid-template-columns:repeat(var(--rc),var(--cell));border-left:3px solid #142e51;margin-left:-1px}
+.right-work .bar{position:absolute;top:calc(var(--cell) - 3px);left:0;right:0;height:3px;background:#142e51;z-index:3;pointer-events:none}
+.sign{display:grid;place-items:center;color:#a33652;font-size:26px;font-weight:850}
+.cell-input{width:100%;height:100%;display:block;border:1px solid var(--grid);border-radius:0;text-align:center;padding:0;background:transparent;font-size:23px;font-weight:750;color:#164eab;outline:0;caret-color:#1d66d1;min-width:0;appearance:none;-webkit-appearance:none;touch-action:manipulation}
+.cell-input:focus{outline:none;position:relative;z-index:4;box-shadow:inset 0 0 0 3px #377eea;background:#dceaff}
+.cell-input.wrong{background:#fff0f2;box-shadow:inset 0 0 0 2px #dd4661;color:#a92c44}
+.cell-input.right{background:#e8f8ef;box-shadow:inset 0 0 0 2px #40a886}
+.cell-input.part{border-color:#94b9f2;background:#f3f8ff}.cell-input.part:focus{background:#dceaff}.cell-input.part.wrong{background:#fff0f2}.cell-input.units{border-right:2px solid #729ce1}.cell-input.units:focus{border-right:2px solid #729ce1}
+.math-line{position:absolute;height:2.5px;background:#234265;z-index:2;display:none;pointer-events:none}
+.answer-area{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:15px 0 0}.answer-area label{font-weight:800;font-size:13px}.remainder-grid{display:grid;grid-auto-flow:column;grid-auto-columns:var(--cell)}.quiet{font-size:12px;color:#627a99}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+details.check{margin-top:18px;background:#fafdff;border:1px solid #d9e6f7;border-radius:14px;overflow:hidden}
+details.check summary{font-size:15px;font-weight:800;padding:13px 15px;cursor:pointer;user-select:none;list-style-position:inside}
+details.check[open] summary{border-bottom:1px solid #d9e6f7}
+.check-body{padding:14px}.check-group{display:grid;gap:15px;grid-template-columns:1fr 1fr}.check-box{min-width:0}.check-box h3{font-size:13px;margin:0 0 8px;color:#345d86}.check-scroller{overflow-x:auto;-webkit-overflow-scrolling:touch;padding:12px 8px;border-radius:11px;border:1px solid #dce9fb;background-color:#fcfeff;background-image:linear-gradient(to right,var(--grid) 1px,transparent 1px),linear-gradient(to bottom,var(--grid) 1px,transparent 1px);background-size:var(--cell) var(--cell);background-position:8px 12px}
+.check-grid{display:grid;grid-template-columns:repeat(var(--cols),var(--cell));grid-auto-rows:var(--cell);width:max-content;margin:auto;position:relative}
+.check-grid .math-line{display:block;background:#1d3654;left:var(--cell);width:calc((var(--cols) - 1) * var(--cell))}
+.check-grid .math-line.first{top:calc(3 * var(--cell) - 2px)}
+.check-grid .math-line.last{top:calc((var(--rows) - 1) * var(--cell) - 2px);bottom:auto}
+.check-grid .ghost-label{font-size:11px;display:flex;align-items:center;justify-content:center;color:#8399b5}
+.check-grid .sign{font-size:22px}
+.check-help{font-size:12px;color:#657a99;margin:9px 0 0}
+.solution{display:none;margin-top:14px;padding:12px 14px;background:#f2f7ff;border-radius:10px;border:1px solid #d4e3f8;font-size:13px;line-height:1.7}.solution.visible{display:block}.solution strong{color:#155ac0}.solution code{font:600 13px ui-monospace,Menlo,Consolas,monospace}
+.footnote{margin:13px 2px 0;font-size:12px;color:#6d82a0}
+@media(max-width:720px){:root{--cell:36px}.page{padding:9px 8px 32px}.top{flex-wrap:wrap;margin-bottom:8px}.logo{height:38px;width:38px;font-size:23px}.brand h1{font-size:17px}.nav{width:100%}.nav a{font-size:12px;padding:7px 10px}.panel{padding:11px 9px;border-radius:14px}.settings{gap:7px}.setting{min-width:calc(50% - 4px);flex:1 1 calc(50% - 4px)}.setting:nth-child(4){flex:1 1 calc(50% - 4px)}.setting label{font-size:11px}.setting select{min-height:42px;padding:7px;font-size:13px}.settings .primary{width:100%}.headline h2{font-size:22px}.sheet-scroll{padding:14px 8px 12px}.cell-input{font-size:20px}.check-group{grid-template-columns:1fr}.check-body{padding:9px}.footnote{font-size:11px}}
+@media(max-width:380px){:root{--cell:34px}.page{padding-left:5px;padding-right:5px}.panel{padding-left:7px;padding-right:7px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+/* Native iPhone-first entry, all controls sized for fingers. */
+.options-wrap{border:1px solid #d5e4f8;border-radius:13px;background:#f9fbff;margin-bottom:14px}
+.options-wrap>summary{cursor:pointer;list-style:none;padding:12px 14px;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:850;color:#225087}
+.options-wrap>summary::-webkit-details-marker{display:none}
+.options-summary-short{font-weight:650;color:#6784a6;margin-left:auto}.options-caret{font-size:15px;margin-left:3px}
+.options-wrap[open] .options-caret{transform:rotate(180deg)}
+.options-wrap .settings{margin:0;padding:0 13px 14px}
+.problem-title{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}
+.new-task{font-size:13px;min-height:39px!important;padding:8px 11px!important}
+.order-control{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:750;color:#315e92;margin-bottom:10px}
+.order-control select{font-size:13px;min-height:40px;border-radius:9px;border:1px solid #bcd3f3;padding:7px;background:#fff;color:#26486f;max-width:100%}
+.digit-dock[hidden],.keypad-toggle[hidden]{display:none!important}
+.digit-dock{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));width:min(342px,calc(100vw - 16px));z-index:1000;background:#e9f1fc;box-shadow:0 8px 40px #091b3a66;border:1px solid #acc7ec;border-radius:18px;padding:8px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.digit-dock-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:1px 3px 8px;font-size:12px;font-weight:780;color:#325b8b;white-space:nowrap}
+.dock-hide{background:white;border:1px solid #c1d3e8;border-radius:9px;padding:5px 11px;color:#29548d;font-weight:800;min-height:32px}
+.digit-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.digit-keys button{border:1px solid #bbcdeb;border-bottom:2px solid #8caedc;border-radius:10px;background:#fff;color:#1c477b;font-size:23px;font-weight:850;height:49px;touch-action:manipulation}
+.digit-keys button:active{background:#d0e2ff;transform:translateY(1px)}
+.digit-keys .digit-action{font-size:17px;background:#dce8f8;color:#31577e}.digit-keys .digit-close{font-size:12px}.digit-keys .digit-clear{font-size:12px}
+.cell-input.selected-cell,.cell-input.selected-cell:focus{background:#d3e6ff;box-shadow:inset 0 0 0 3px #1267e2;outline:none!important;position:relative;z-index:5}
+.keypad-toggle{position:fixed;z-index:950;bottom:max(15px,env(safe-area-inset-bottom));right:14px;border:1px solid #2565d9;border-radius:14px;background:#2369e9;color:white;box-shadow:0 5px 22px #11365e77;padding:9px 13px;font-size:19px}
+body.dock-open .page{padding-bottom:calc(277px + env(safe-area-inset-bottom))}
+@media(max-width:720px){
+ .page{padding:6px 5px 24px}.top{gap:5px;margin-bottom:5px}.nav{width:auto;margin-left:auto}.nav a{font-size:11px;padding:6px 7px}.nav .selected{display:none}.subtitle{display:none}.brand h1{font-size:16px}.logo{width:31px;height:31px;font-size:20px;border-radius:9px}
+ .panel{padding:8px 7px 20px}.options-wrap{margin:4px 0 8px}.options-wrap>summary{padding:9px;font-size:12px}.options-wrap .settings{padding:0 8px 9px}.options-summary-short{font-size:11px}
+ .headline{margin:6px 0 8px}.headline h2{font-size:20px}.headline .counter{font-size:11px}.new-task{min-height:35px!important;font-size:12px;padding:6px 9px!important}
+ .sheet-title{padding:7px 9px;font-size:11px}.sheet-hint{font-size:10px}.sheet-scroll{padding:10px 2px 7px;scrollbar-width:thin}
+ .answer-area{gap:7px;margin-top:8px}.toolbar{margin-top:9px}.toolbar button{min-height:39px;font-size:12px;padding:8px 10px}.check{margin-top:11px!important}.check summary{font-size:12px!important;padding:9px 11px!important}.check-scroller{padding:7px 3px}
+ .digit-dock{bottom:0;left:0;right:0;width:100%;max-width:100%;border-radius:18px 18px 0 0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-bottom:0}
+ .digit-keys button{height:44px;font-size:21px}.digit-dock-top{margin-bottom:6px}.digit-keys{gap:5px}
+ body.dock-open .page{padding-bottom:calc(270px + env(safe-area-inset-bottom))}
+}
+@media(max-width:380px){:root{--cell:35px}.page{padding-left:4px;padding-right:4px}.digit-keys button{height:43px}.nav a{font-size:10px}.sheet-scroll{padding-left:0;padding-right:0}}
+@media(max-width:720px){body.dock-open .top,body.dock-open .options-wrap,body.dock-open .new-task{display:none}body.dock-open .headline{margin:0 0 5px}body.dock-open .headline h2{font-size:18px}body.dock-open .sheet-scroll{padding-top:6px;padding-bottom:6px}body.dock-open .sheet-title{padding:5px 8px}body.dock-open .panel{padding-top:5px}}
+
+.pan-buttons[hidden]{display:none!important}.pan-buttons{display:inline-flex;gap:4px;align-items:center}.pan-buttons button{border:1px solid #a8c3eb;border-radius:7px;background:white;color:#1b5db1;font-size:13px;font-weight:900;min-width:30px;min-height:27px}.sheet-hint{margin-left:auto}
+@media(max-width:720px){.sheet-title{align-items:center}.pan-buttons button{min-width:30px;min-height:28px}.sheet-hint{font-size:10px}}
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top"><div class="brand"><div class="logo">÷</div><div><h1>Деление уголком</h1><p class="subtitle">Самостоятельная письменная тренировка</p></div></div><nav class="nav" aria-label="Режимы"><a href="./index.html">📘 Обучение</a><a class="selected" href="./practice.html" aria-current="page">✏️ Свободная тренировка</a></nav></header>
+<main class="panel">
+<details class="options-wrap" id="optionsWrap" open><summary class="options-summary"><span>⚙️ Настроить пример</span><span class="options-summary-short" id="optionsSummary">3 цифры ÷ 1 цифра</span><span class="options-caret">▾</span></summary><form class="settings" id="options"><div class="setting"><label for="dividendDigits">Цифр в делимом</label><select id="dividendDigits"></select></div><div class="setting"><label for="divisorDigits">Цифр в делителе</label><select id="divisorDigits"></select></div><div class="setting"><label for="remType">Остаток</label><select id="remType"><option value="any">Любой</option><option value="none">Без остатка</option><option value="yes">С остатком</option></select></div><div class="setting"><label for="special">Особый случай</label><select id="special"><option value="any">Случайный</option><option value="qzero">Ноль внутри частного</option><option value="azero">Ноль в делимом</option><option value="prefix">Неполное делимое из нескольких цифр</option><option value="small">Делимое меньше делителя</option><option value="maxrest">Максимально возможный остаток</option></select></div><button class="primary" type="submit">Создать пример</button></form></details>
+<div class="headline"><div class="problem-title"><h2 id="question">Задание</h2><span class="counter" id="counter"></span></div><button class="secondary new-task" type="button" id="newTask">↻ Новый пример</button></div>
+<section class="sheet" aria-label="Тетрадь для деления"><div class="sheet-title"><span>① Деление уголком</span><span class="sheet-hint" id="sheetHint">Нажми клетку → цифру на панели</span><span class="pan-buttons" id="panButtons" hidden><button type="button" id="panLeft" aria-label="Листать тетрадь влево">◀</button><button type="button" id="panRight" aria-label="Листать тетрадь вправо">▶</button></span></div><div class="sheet-scroll" id="divisionScroll"><div id="divisionPad" class="division-work"></div></div></section>
+<div class="answer-area"><label for="remainderStart">Остаток:</label><div id="remainderFields" class="remainder-grid"></div><span class="quiet">Если остатка нет, впиши 0</span></div>
+<div class="toolbar"><button class="primary" id="checkDivide" type="button">Проверить деление</button><button class="secondary" id="clear" type="button">Очистить клетки</button><button class="secondary" id="showSolution" type="button">Показать разбор</button></div>
+<div id="feedback" class="status" role="status" aria-live="polite"></div>
+<div id="solution" class="solution" aria-live="polite"></div>
+<details class="check" id="checkDetails"><summary>② Письменная проверка умножением и сложением</summary><div class="check-body"><div class="check-group"><section class="check-box"><h3>Умножение столбиком</h3><div class="order-control"><label for="multiplyOrder">Как умножаем:</label><select id="multiplyOrder"><option value="quotient-first">Частное × делитель</option><option value="divisor-first">Делитель × частное</option></select></div><div class="check-scroller"><div id="multiplyPad" class="check-grid"></div></div><div class="check-help">Можно поменять множители местами. Умножай справа налево, переносы записывай сверху; для многозначного нижнего множителя нужны промежуточные строки.</div></section><section class="check-box"><h3>Прибавление остатка (если есть)</h3><div class="check-scroller"><div id="additionPad" class="check-grid"></div></div><div class="check-help">Пиши числа справа налево по разрядам: единицы под единицами. Заполняй, только если есть остаток.</div></section></div><div class="toolbar"><button class="primary" id="checkProof" type="button">Проверить письменную проверку</button></div><div id="proofFeedback" class="status" role="status" aria-live="polite"></div></div></details>
+<p class="footnote">Нажимай на нужные клетки и вписывай цифры в любом порядке. Проверка не подсказывает ответ, пока ты не нажмёшь соответствующую кнопку.</p>
+</main></div>
+<section class="digit-dock" id="digitDock" aria-label="Цифровая панель" hidden>
+ <div class="digit-dock-top"><span id="digitDockTitle">Выбрана клетка</span><button type="button" class="dock-hide" data-dock="close">Готово ×</button></div>
+ <div class="digit-keys" role="group" aria-label="Ввод чисел">
+  <button type="button" data-num="1">1</button><button type="button" data-num="2">2</button><button type="button" data-num="3">3</button><button type="button" class="digit-action" data-dock="back" aria-label="Стереть цифру">⌫</button>
+  <button type="button" data-num="4">4</button><button type="button" data-num="5">5</button><button type="button" data-num="6">6</button><button type="button" class="digit-action" data-dock="prev" aria-label="Предыдущая клетка">←</button>
+  <button type="button" data-num="7">7</button><button type="button" data-num="8">8</button><button type="button" data-num="9">9</button><button type="button" class="digit-action" data-dock="next" aria-label="Следующая клетка">→</button>
+  <button type="button" class="digit-action digit-close" data-dock="close">Скрыть</button><button type="button" data-num="0">0</button><button type="button" class="digit-action digit-clear" data-dock="clear">Очистить</button><button type="button" class="digit-action" data-dock="back">⌫</button>
+ </div>
+</section>
+<button id="keypadToggle" class="keypad-toggle" type="button" aria-label="Показать цифровую панель" hidden>🔢</button>
+<script>
+(()=>{'use strict';
+const $=s=>document.querySelector(s),select=(id)=>document.getElementById(id),digitCount=n=>String(n).length;
+const minDigits=n=>n===1?1:10**(n-1),maxDigits=n=>10**n-1;
+let task=null,serial=0,ink=Object.create(null),dims={left:0,right:0,stages:0,mult:0};
+const readVal=(key)=>ink[key]||'';
+function random(min,max){return Math.floor(Math.random()*(max-min+1))+min}
+function options(){return {aDigits:Number(select('dividendDigits').value),bDigits:Number(select('divisorDigits').value),rem:select('remType').value,special:select('special').value}}
+function digits(n){return [...String(n)].map(x=>Number(x))}
+function quotientStages(a,b){let s=String(a),idx=0,partial=0,started=false,stages=[];
+ for(;idx<s.length;idx++){
+  partial=partial*10+Number(s[idx]);
+  if(!started&&partial<b&&idx<s.length-1)continue;
+  started=true;
+  const q=Math.floor(partial/b),p=q*b,r=partial-p;
+  stages.push({idx,partial,q,product:p,rem:r});partial=r;
+ }
+ return stages;
+}
+function matchesSpecial(a,b,q,r,o){if(o.special==='any')return true;
+ if(o.special==='qzero')return String(q).length>=2&&String(q).slice(1).includes('0');
+ if(o.special==='azero')return String(a).slice(1).includes('0');
+ if(o.special==='prefix')return quotientStages(a,b)[0].idx>=1&&a>=b;
+ if(o.special==='small')return a<b;
+ if(o.special==='maxrest')return r===b-1;
+ return true;
+}
+function generate(o){
+ const amin=minDigits(o.aDigits),amax=maxDigits(o.aDigits),bmin=minDigits(o.bDigits),bmax=maxDigits(o.bDigits);
+ if(o.rem==='none'&&amax<bmin)return {error:'Для этих разрядов делимое всегда меньше делителя, поэтому без остатка не получится.'};
+ if(o.rem==='yes'&&bmax===1)return {error:'При делителе 1 остатка не бывает. Выбери другой делитель.'};
+ if(o.special==='qzero'&&(o.aDigits<o.bDigits+1))return {error:'Чтобы получить ноль внутри частного, выбери делимое хотя бы на один разряд длиннее делителя.'};
+ if(o.special==='azero'&&o.aDigits===1)return {error:'У однозначного положительного делимого нет внутреннего нуля.'};
+ if(o.special==='prefix'&&o.aDigits===1)return {error:'Для такого задания нужно как минимум двузначное делимое.'};
+ if(o.special==='small'&&(amin>=bmax||o.rem==='none'))return {error:'Для делимого меньше делителя нужны подходящие разряды и деление с остатком.'};
+ if(o.special==='maxrest'&&o.rem==='none'&&bmin>1)return {error:'Максимальный остаток и деление без остатка несовместимы.'};
+ for(let attempt=0;attempt<15000;attempt++){
+  let b=random(bmin,bmax),a,q,r;
+  if(o.special==='small'){
+   if(b<=amin)continue;
+   a=random(amin,Math.min(amax,b-1));
+  }else if(o.rem==='none'){
+   const qmin=Math.max(1,Math.ceil(amin/b)),qmax=Math.floor(amax/b);
+   if(qmin>qmax)continue;q=random(qmin,qmax);a=q*b;
+  }else if(o.rem==='yes'||o.special==='maxrest'){
+   if(b<2)continue;
+   const qmin=Math.max(0,Math.ceil((amin-(b-1))/b));
+   const qmax=Math.floor((amax-1)/b);if(qmin>qmax)continue;
+   q=random(qmin,qmax);r=o.special==='maxrest'?b-1:random(1,b-1);a=q*b+r;
+   if(a<amin||a>amax)continue;
+  }else a=random(amin,amax);
+  if(a<amin||a>amax)continue;
+  q=Math.floor(a/b);r=a%b;
+  if(o.rem==='none'&&r!==0||o.rem==='yes'&&r===0)continue;
+  if(!matchesSpecial(a,b,q,r,o))continue;
+  return {a,b,q,r,stages:quotientStages(a,b),options:o};
+ }
+ return {error:'При таком сочетании настроек подходящий пример не найден. Измени один из параметров.'};
+}
+function cell(zone,row,col,label,extra=''){
+ const key=`${zone}:${row}:${col}`;
+ const val=readVal(key),part=['D','S','Q','R'].includes(zone)?' part':'';
+ const id=zone==='R'&&col===0?' id="remainderStart"':'';
+ return `<input${id} class="cell-input${part}${(['M','A'].includes(zone)&&col===dims.mult-2)?' units':''}" data-key="${key}" data-zone="${zone}" data-row="${row}" data-col="${col}" value="${val}" aria-label="${label}, клетка ${col+1}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="next" maxlength="1" ${extra}>`;
+}
+function slotCell(zone,row,col,gr,gc,label){return `<div style="grid-row:${gr};grid-column:${gc};">${cell(zone,row,col,label)}</div>`}
+function sign(row,value){return `<div class="sign" style="grid-row:${row};grid-column:1" aria-hidden="true">${value}</div>`}
+function updatePan(){const s=select('divisionScroll'),show=s.scrollWidth>s.clientWidth+4;select('panButtons').hidden=!show;select('sheetHint').textContent=show?'↔ Листай тетрадь':'Нажми клетку → цифру на панели'}
+function drawDivision(){
+ const aLen=task.options.aDigits,bLen=task.options.bDigits;
+ const steps=Math.max(1,aLen-bLen+1),lc=aLen+1,rc=Math.max(bLen,steps);
+ dims={left:lc,right:rc,stages:steps,mult:Math.max(aLen+3,6)};
+ let left=`<div class="left-work" style="--lc:${lc}">`,right=`<div class="right-work" style="--rc:${rc}"><div class="bar"></div>`;
+ for(let c=0;c<aLen;c++)left+=slotCell('D',0,c,1,c+2,'Делимое');
+ for(let c=0;c<bLen;c++)right+=slotCell('S',0,c,1,c+1,'Делитель');
+ for(let c=0;c<steps;c++)right+=slotCell('Q',0,c,2,c+1,'Частное');
+ for(let st=0;st<steps;st++){
+  const prod=st*2+1,diff=st*2+2;
+  left+=sign(prod+1,'−');
+  for(let c=0;c<aLen;c++){
+   left+=slotCell('L',prod,c,prod+1,c+2,`Вычитаемое ${st+1}`);
+   left+=slotCell('L',diff,c,diff+1,c+2,`Разность ${st+1}`);
+  }
+  left+=`<div class="math-line" id="line-${st}" style="top:calc(${prod+1} * var(--cell) - 2px)"></div>`;
+ }
+ left+='</div>';right+='</div>';
+ select('divisionPad').innerHTML=left+right;
+ select('remainderFields').style.gridTemplateColumns=`repeat(${Math.max(1,bLen)},var(--cell))`;
+ select('remainderFields').innerHTML=Array.from({length:Math.max(1,bLen)},(_,i)=>cell('R',0,i,'Остаток')).join('');
+ updateLines();setupMobilePad();requestAnimationFrame(updatePan);
+}
+function proofFactors(){const reverse=select('multiplyOrder').value==='divisor-first';const top=reverse?task.b:task.q,bottom=reverse?task.q:task.b;return {top,bottom,bottomDigits:String(bottom).length}}
+function drawCheck(){
+ const m=task.options.aDigits,n=proofFactors().bottomDigits,cols=dims.mult;
+ const mRows=n===1?4:4+n;
+ let html='';
+ for(let row=0;row<mRows;row++){
+  if(row===2)html+=sign(row+1,'×');
+  if(row===2+n&&n>1)html+=sign(row+1,'+');
+  for(let c=0;c<cols-1;c++)html+=slotCell('M',row,c,row+1,c+2,row===0?'Перенос':row===1?'Верхний множитель':row===2?'Нижний множитель':row===mRows-1?'Итог умножения':`Промежуточное произведение ${row-2}`);
+ }
+ html+=`<div class="math-line first"></div>${n>1?'<div class="math-line last"></div>':''}`;
+ select('multiplyPad').style.setProperty('--cols',cols);select('multiplyPad').style.setProperty('--rows',mRows);select('multiplyPad').innerHTML=html;
+ let add='';for(let row=0;row<3;row++){
+  if(row===1)add+=sign(2,'+');
+  for(let c=0;c<cols-1;c++)add+=slotCell('A',row,c,row+1,c+2,['Произведение','Остаток','Сумма'][row]);
+ }
+ add+=`<div class="math-line first" style="top:calc(2 * var(--cell) - 2px)"></div>`;
+ select('additionPad').style.setProperty('--cols',cols);select('additionPad').innerHTML=add;setupMobilePad();
+}
+function updateLines(){
+ for(let st=0;st<dims.stages;st++){
+  let row=st*2+1,positions=[];
+  for(let c=0;c<task.options.aDigits;c++)if(readVal(`L:${row}:${c}`))positions.push(c);
+  const line=select('line-'+st);if(!line)continue;
+  if(!positions.length){line.style.display='none';continue;}
+  const from=Math.min(...positions),to=Math.max(...positions);
+  line.style.display='block';line.style.left=`calc(${from+1} * var(--cell))`;line.style.width=`calc(${to-from+1} * var(--cell))`;
+ }
+}
+function rowData(zone,row,length){const positions=[];for(let c=0;c<length;c++){let s=readVal(`${zone}:${row}:${c}`);if(s!=='')positions.push({c,d:s});}
+ return {positions,text:positions.map(x=>x.d).join(''),value:positions.length?Number(positions.map(x=>x.d).join('')):null,end:positions.length?positions[positions.length-1].c:-1,contiguous:positions.every((p,i)=>i===0||p.c===positions[i-1].c+1)};}
+function mark(zone,row,length,good){for(let c=0;c<length;c++){const e=document.querySelector(`[data-key="${zone}:${row}:${c}"]`);if(e){e.classList.remove('right','wrong');if(good!==null)e.classList.add(good?'right':'wrong');}}}
+function resetMarks(){document.querySelectorAll('input.cell-input').forEach(e=>e.classList.remove('right','wrong'))}
+function report(id,kind,title,extra=''){const e=select(id);e.className=`status visible ${kind}`;e.innerHTML=`${title}${extra?`<span>${extra}</span>`:''}`;}
+function checkDivide(){if(!task)return;resetMarks();const aL=task.options.aDigits,bL=task.options.bDigits;
+ const d=rowData('D',0,aL),s=rowData('S',0,bL),q=rowData('Q',0,dims.right),r=rowData('R',0,bL);
+ const wrong=[];
+ for(const [zone,data,expected,len,label] of [['D',d,task.a,aL,'делимое'],['S',s,task.b,bL,'делитель'],['Q',q,task.q,dims.right,'частное'],['R',r,task.r,bL,'остаток']]){
+  const okay=data.text!==''&&data.contiguous&&data.text===String(expected);
+  mark(zone,0,len,okay);if(!okay)wrong.push(label);
+ }
+ const problemStages=[];
+ for(let i=0;i<dims.stages;i++){
+  const p=rowData('L',i*2+1,aL),diff=rowData('L',i*2+2,aL),st=task.stages[i];
+  if(p.text){const okay=Boolean(st)&&p.contiguous&&p.value===st.product&&p.end===st.idx;mark('L',i*2+1,aL,okay);if(!okay)problemStages.push(`строка вычитания ${i+1}`)}
+  if(diff.text){const next=task.stages[i+1],nextDigit=next!==undefined?Number(String(task.a)[st.idx+1]):null;
+   const good1=Boolean(st)&&diff.contiguous&&diff.value===st.rem&&diff.end===st.idx;
+   const good2=Boolean(st)&&next!==undefined&&diff.contiguous&&diff.value===st.rem*10+nextDigit&&diff.end===st.idx+1;
+   const okay=good1||good2;mark('L',i*2+2,aL,okay);if(!okay)problemStages.push(`строка разности ${i+1}`);
+  }
+ }
+ if(wrong.length||problemStages.length)report('feedback','bad','Есть ошибки или незаполненные клетки.',`Проверь: ${[...wrong,...problemStages].join(', ')}.`);
+ else report('feedback','good','Деление записано верно.','Теперь можешь выполнить письменную проверку умножением.');
+ return wrong.length===0&&problemStages.length===0;
+}
+function checkProof(){if(!task)return;const c=dims.mult-1,{top,bottom,bottomDigits:k}=proofFactors(),rows=k===1?4:4+k;
+ let errors=[];for(const [row,expected,label] of [[1,top,'верхний множитель'],[2,bottom,'нижний множитель'],[rows-1,task.q*task.b,'итог умножения']]){
+  const value=rowData('M',row,c);const valid=value.contiguous&&value.text===String(expected)&&value.end===c-1;mark('M',row,c,valid);if(!valid)errors.push(label+' (разряды справа)');
+ }
+ for(let i=0;i<(k===1?0:k);i++){
+  const value=rowData('M',i+3,c);
+  if(!value.text){errors.push('промежуточное произведение '+(i+1)+' (не заполнено)');continue;}
+  const digit=Number(String(bottom).split('').reverse()[i]);
+  const expected=top*digit*(10**i),unshifted=top*digit;
+  const good=value.contiguous&&((value.value===expected&&value.end===c-1)||(value.value===unshifted&&value.end===c-1-i));
+  mark('M',i+3,c,good);if(!good)errors.push('промежуточное произведение '+(i+1));
+ }
+ const anyAdd=Array.from({length:3},(_,i)=>rowData('A',i,c)).some(x=>x.text);
+ if(task.r||anyAdd){
+  for(const [row,expected,label] of [[0,task.q*task.b,'первое слагаемое'],[1,task.r,'остаток'],[2,task.a,'сумма']]){
+   const value=rowData('A',row,c),valid=value.contiguous&&value.text===String(expected)&&value.end===c-1;mark('A',row,c,valid);if(!valid)errors.push(label+' (разряды справа)');
+  }
+ }
+ if(errors.length)report('proofFeedback','bad','Письменная проверка пока не совпала.',`Проверь: ${errors.join(', ')}.`);
+ else report('proofFeedback','good','Письменная проверка верная!',`${top} × ${bottom}${task.r?' + '+task.r:''} = ${task.a}`);
+ return errors.length===0;
+}
+function setQuestion(newTask){task=newTask;serial++;ink=Object.create(null);hideDock();
+ select('question').textContent=`Раздели ${task.a} на ${task.b}`;
+ select('optionsSummary').textContent=`${task.options.aDigits}-значное ÷ ${task.options.bDigits}-значное${task.options.rem==='yes'?' · остаток':''}`;
+ select('counter').textContent=`Пример № ${serial}`;
+ select('feedback').className='status';select('proofFeedback').className='status';select('solution').className='solution';select('solution').innerHTML='';select('checkDetails').open=false;
+ drawDivision();drawCheck();
+ const first=document.querySelector('[data-key="D:0:0"]');if(first&&window.matchMedia('(pointer:fine)').matches)first.focus({preventScroll:true});
+}
+function generateNew(){const result=generate(options());if(result.error){report('feedback','bad',result.error);return;}setQuestion(result);if(window.matchMedia('(max-width:720px)').matches)select('optionsWrap').open=false;try{localStorage.setItem('division-free-options',JSON.stringify(options()))}catch(e){}}
+function describeSolution(){if(!task)return;
+ const stages=task.stages.map((st,i)=>{
+  let prefix=i===0?'Первое неполное делимое':`Следующее неполное делимое`;
+  return `${prefix}: <strong>${st.partial}</strong> → ${st.partial} : ${task.b}, цифра частного <strong>${st.q}</strong>, вычитаем <strong>${st.product}</strong>, остаётся <strong>${st.rem}</strong>.`;
+ }).join('<br>');
+ const e=select('solution');if(e.classList.contains('visible')){e.classList.remove('visible');return;}
+ e.innerHTML=`<strong>${task.a} : ${task.b} = ${task.q}${task.r?' (ост. '+task.r+')':''}</strong><br>${stages}<br>Проверка: <strong>${task.q} × ${task.b} = ${task.q*task.b}</strong>${task.r?`; отдельно <strong>${task.q*task.b} + ${task.r} = ${task.a}</strong>`:''}.`;
+ e.classList.add('visible');
+}
+function input(e){const t=e.target;if(!t.matches('input.cell-input'))return;
+ const digitsOnly=t.value.replace(/[^0-9]/g,'');let value=digitsOnly.slice(-1);t.value=value;ink[t.dataset.key]=value;
+ t.classList.remove('wrong','right');if(t.dataset.zone==='L')updateLines();
+ if(value&&!dockOpen()){const row=t.dataset.row,zone=t.dataset.zone,c=Number(t.dataset.col),next=document.querySelector(`[data-zone="${zone}"][data-row="${row}"][data-col="${c+1}"]`);if(next){next.focus({preventScroll:true});next.select();}}
+}
+function keydown(e){const t=e.target;if(!t.matches('input.cell-input'))return;
+ if(e.key==='Escape'){hideDock();return}
+ if(t.readOnly&&/^[0-9]$/.test(e.key)){e.preventDefault();focusSelected(t);enterDigit(e.key);moveKeyCell(1);return}
+ if(t.readOnly&&e.key==='Backspace'&&t.value){e.preventDefault();enterDigit('');return}
+ const z=t.dataset.zone,row=Number(t.dataset.row),col=Number(t.dataset.col);
+ let rr=row,cc=col;
+ if(e.key==='ArrowLeft')cc--;else if(e.key==='ArrowRight')cc++;
+ else if(e.key==='ArrowUp')rr--;else if(e.key==='ArrowDown'||e.key==='Enter')rr++;
+ else if(e.key==='Backspace'&&!t.value)cc--;else return;
+ const next=document.querySelector(`[data-zone="${z}"][data-row="${rr}"][data-col="${cc}"]`);
+ if(next){e.preventDefault();next.focus({preventScroll:true});next.select()}
+}
+function paste(e){const t=e.target;if(!t.matches('input.cell-input'))return;const src=(e.clipboardData?.getData('text')||'').replace(/[^0-9]/g,'');if(!src)return;e.preventDefault();let z=t.dataset.zone,row=t.dataset.row,col=Number(t.dataset.col);
+ for(const char of src){const input=document.querySelector(`[data-zone="${z}"][data-row="${row}"][data-col="${col}"]`);if(!input)break;input.value=char;ink[input.dataset.key]=char;col++}updateLines();
+}
+function reset(){hideDock();ink=Object.create(null);select('feedback').className='status';select('proofFeedback').className='status';select('solution').className='solution';drawDivision();drawCheck()}
+
+let activeCell=null;
+const dockOpen=()=>!select('digitDock').hidden;
+function focusSelected(el){
+ if(!el||!el.matches('input.cell-input'))return;
+ if(activeCell&&activeCell!==el)activeCell.classList.remove('selected-cell');
+ activeCell=el;activeCell.classList.add('selected-cell');
+ const desc=el.getAttribute('aria-label')||'Клетка';select('digitDockTitle').textContent=desc.split(',')[0];
+ if(window.matchMedia('(pointer:coarse)').matches){el.readOnly=true;el.setAttribute('inputmode','none')}
+ select('digitDock').hidden=false;select('keypadToggle').hidden=true;document.body.classList.add('dock-open');
+ try{el.focus({preventScroll:true})}catch(e){}
+ requestAnimationFrame(()=>{
+  const rect=el.getBoundingClientRect(),height=select('digitDock').getBoundingClientRect().height;
+  const bottomLimit=window.innerHeight-height-12;
+  if(rect.bottom>bottomLimit)window.scrollBy({top:rect.bottom-bottomLimit+30,behavior:'instant'});
+  if(rect.top<15)window.scrollBy({top:rect.top-25,behavior:'instant'});
+  let scroller=el.closest('.sheet-scroll,.check-scroller');
+  if(scroller){const r=scroller.getBoundingClientRect(),e=el.getBoundingClientRect();if(e.right>r.right-8)scroller.scrollLeft+=e.right-r.right+22;if(e.left<r.left+8)scroller.scrollLeft-=r.left-e.left+22;}
+ });
+}
+function hideDock(){
+ select('digitDock').hidden=true;document.body.classList.remove('dock-open');
+ if(activeCell){activeCell.classList.remove('selected-cell');try{activeCell.blur()}catch(e){}}
+ select('keypadToggle').hidden=false;
+}
+function enterDigit(value){if(!activeCell)return;const el=activeCell;el.value=value;el.dispatchEvent(new Event('input',{bubbles:true}));focusSelected(el);}
+function moveKeyCell(delta){if(!activeCell)return;const zone=activeCell.dataset.zone,row=activeCell.dataset.row,col=Number(activeCell.dataset.col);
+ const target=document.querySelector(`[data-zone="${zone}"][data-row="${row}"][data-col="${col+delta}"]`);
+ if(target)focusSelected(target);
+}
+function keypadAction(event){const button=event.target.closest('button');if(!button)return;
+ if(button.dataset.num!==undefined){const had=activeCell;enterDigit(button.dataset.num);if(had&&had.isConnected)moveKeyCell(1);return;}
+ switch(button.dataset.dock){
+  case 'back': if(activeCell)enterDigit('');break;
+  case 'clear': if(activeCell)enterDigit('');break;
+  case 'next': moveKeyCell(1);break;
+  case 'prev': moveKeyCell(-1);break;
+  case 'close': hideDock();break;
+ }
+}
+function setupMobilePad(){
+ document.querySelectorAll('.cell-input').forEach(el=>{if(window.matchMedia('(pointer:coarse)').matches){el.readOnly=true;el.setAttribute('inputmode','none');}});
+}
+function init(){
+ for(let n=1;n<=7;n++){select('dividendDigits').insertAdjacentHTML('beforeend',`<option value="${n}" ${n===3?'selected':''}>${n}</option>`);if(n<=4)select('divisorDigits').insertAdjacentHTML('beforeend',`<option value="${n}" ${n===1?'selected':''}>${n}</option>`)}
+ try{const p=JSON.parse(localStorage.getItem('division-free-options')||'null');if(p){select('dividendDigits').value=String(p.aDigits);select('divisorDigits').value=String(p.bDigits);select('remType').value=p.rem;select('special').value=p.special;}}catch(e){}
+ select('options').addEventListener('submit',e=>{e.preventDefault();generateNew()});
+ if(window.matchMedia('(max-width:720px)').matches)select('optionsWrap').open=false;
+ select('checkDivide').addEventListener('click',()=>{hideDock();checkDivide()});select('checkProof').addEventListener('click',()=>{hideDock();checkProof()});
+ select('newTask').addEventListener('click',generateNew);
+ select('panLeft').addEventListener('click',()=>select('divisionScroll').scrollBy({left:-140,behavior:'smooth'}));
+ select('panRight').addEventListener('click',()=>select('divisionScroll').scrollBy({left:140,behavior:'smooth'}));
+ window.addEventListener('resize',()=>requestAnimationFrame(updatePan));
+ select('multiplyOrder').addEventListener('change',()=>{Object.keys(ink).filter(k=>k.startsWith('M:')).forEach(k=>delete ink[k]);drawCheck();select('proofFeedback').className='status';});
+ document.addEventListener('pointerdown',e=>{const el=e.target.closest('input.cell-input');if(el)focusSelected(el)});
+ document.addEventListener('focusin',e=>{const el=e.target.closest('input.cell-input');if(el&&!dockOpen()&&!window.matchMedia('(pointer:coarse)').matches)focusSelected(el)});
+ select('digitDock').addEventListener('click',keypadAction);select('digitDock').addEventListener('pointerdown',e=>e.preventDefault());select('keypadToggle').addEventListener('click',()=>{if(!activeCell)activeCell=document.querySelector('.cell-input');focusSelected(activeCell)});
+ select('clear').addEventListener('click',reset);select('showSolution').addEventListener('click',describeSolution);
+ document.addEventListener('input',input);document.addEventListener('keydown',keydown);document.addEventListener('paste',paste);
+ generateNew();
+}
+window.__freeDebug={generate,quotientStages,setQuestion,getTask:()=>task,options,checkDivide,checkProof,rowData,readVal};
+init();
+})();
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{}));</script>
+</body></html>
