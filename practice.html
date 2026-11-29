@@ -80,7 +80,7 @@ details.check[open] summary{border-bottom:1px solid #d9e6f7}
 .digit-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
 .digit-keys button{border:1px solid #bbcdeb;border-bottom:2px solid #8caedc;border-radius:10px;background:#fff;color:#1c477b;font-size:23px;font-weight:850;height:49px;touch-action:manipulation}
 .digit-keys button:active{background:#d0e2ff;transform:translateY(1px)}
-.digit-keys .digit-action{font-size:17px;background:#dce8f8;color:#31577e}.digit-keys .digit-verify{grid-column:span 2;font-size:13px;background:#e0ecff}.digit-keys .digit-clear{font-size:12px}
+.digit-keys .digit-action{font-size:17px;background:#dce8f8;color:#31577e}.digit-keys .digit-close{font-size:12px}.digit-keys .digit-clear{font-size:12px}
 .cell-input.selected-cell,.cell-input.selected-cell:focus{background:#d3e6ff;box-shadow:inset 0 0 0 3px #1267e2;outline:none!important;position:relative;z-index:5}
 .keypad-toggle{position:fixed;z-index:950;bottom:max(15px,env(safe-area-inset-bottom));right:14px;border:1px solid #2565d9;border-radius:14px;background:#2369e9;color:white;box-shadow:0 5px 22px #11365e77;padding:9px 13px;font-size:19px}
 body.dock-open .page{padding-bottom:calc(277px + env(safe-area-inset-bottom))}
@@ -118,10 +118,10 @@ body.dock-open .page{padding-bottom:calc(277px + env(safe-area-inset-bottom))}
 <section class="digit-dock" id="digitDock" aria-label="Цифровая панель" hidden>
  <div class="digit-dock-top"><span id="digitDockTitle">Выбрана клетка</span><button type="button" class="dock-hide" data-dock="close">Готово ×</button></div>
  <div class="digit-keys" role="group" aria-label="Ввод чисел">
-  <button type="button" data-num="1">1</button><button type="button" data-num="2">2</button><button type="button" data-num="3">3</button><button type="button" class="digit-action" data-dock="back" aria-label="Стереть цифру">⌫</button>
+  <button type="button" data-num="1">1</button><button type="button" data-num="2">2</button><button type="button" data-num="3">3</button><button type="button" class="digit-action" data-dock="back" aria-label="Стереть назад" title="Стереть цифру и перейти влево">⌫</button>
   <button type="button" data-num="4">4</button><button type="button" data-num="5">5</button><button type="button" data-num="6">6</button><button type="button" class="digit-action" data-dock="prev" aria-label="Предыдущая клетка">←</button>
   <button type="button" data-num="7">7</button><button type="button" data-num="8">8</button><button type="button" data-num="9">9</button><button type="button" class="digit-action" data-dock="next" aria-label="Следующая клетка">→</button>
-  <button type="button" class="digit-action digit-clear" data-dock="clear" aria-label="Очистить выбранную клетку">Очистить</button><button type="button" data-num="0">0</button><button type="button" class="digit-action digit-verify" data-dock="verify">✓ Проверить</button>
+  <button type="button" class="digit-action digit-close" data-dock="close">Скрыть</button><button type="button" data-num="0">0</button><button type="button" class="digit-action digit-clear" data-dock="clear">Очистить</button><button type="button" class="digit-action digit-clear" data-dock="row" title="Очистить все клетки выбранной строки">Строку</button>
  </div>
 </section>
 <button id="keypadToggle" class="keypad-toggle" type="button" aria-label="Показать цифровую панель" hidden>🔢</button>
@@ -319,17 +319,12 @@ function input(e){const t=e.target;if(!t.matches('input.cell-input'))return;
 function keydown(e){const t=e.target;if(!t.matches('input.cell-input'))return;
  if(e.key==='Escape'){hideDock();return}
  if(t.readOnly&&/^[0-9]$/.test(e.key)){e.preventDefault();focusSelected(t);enterDigit(e.key);moveKeyCell(1);return}
- if(e.key==='Backspace'){
-  e.preventDefault();focusSelected(t);
-  if(t.value){enterDigit('');moveKeyCell(-1)}
-  else{const prev=document.querySelector(`[data-zone="${t.dataset.zone}"][data-row="${t.dataset.row}"][data-col="${Number(t.dataset.col)-1}"]`);if(prev){focusSelected(prev);enterDigit('')}}
-  return;
- }
+ if(e.key==='Backspace'){e.preventDefault();focusSelected(t);backspaceKeyCell();return}
  const z=t.dataset.zone,row=Number(t.dataset.row),col=Number(t.dataset.col);
  let rr=row,cc=col;
  if(e.key==='ArrowLeft')cc--;else if(e.key==='ArrowRight')cc++;
  else if(e.key==='ArrowUp')rr--;else if(e.key==='ArrowDown'||e.key==='Enter')rr++;
- else if(e.key==='Backspace'&&!t.value)cc--;else return;
+ else return;
  const next=document.querySelector(`[data-zone="${z}"][data-row="${rr}"][data-col="${cc}"]`);
  if(next){e.preventDefault();next.focus({preventScroll:true});next.select()}
 }
@@ -367,22 +362,31 @@ function moveKeyCell(delta){if(!activeCell)return;const zone=activeCell.dataset.
  const target=document.querySelector(`[data-zone="${zone}"][data-row="${row}"][data-col="${col+delta}"]`);
  if(target)focusSelected(target);
 }
+function backspaceKeyCell(){
+ if(!activeCell)return;
+ const current=activeCell;
+ const zone=current.dataset.zone,row=current.dataset.row,col=Number(current.dataset.col);
+ const prev=col>0?document.querySelector(`[data-zone="${zone}"][data-row="${row}"][data-col="${col-1}"]`):null;
+ if(current.value){enterDigit('');if(prev)focusSelected(prev);}
+ else if(prev){focusSelected(prev);enterDigit('');}
+}
+function clearKeyRow(){
+ if(!activeCell)return;
+ const z=activeCell.dataset.zone,row=activeCell.dataset.row;
+ for(const item of document.querySelectorAll(`input.cell-input[data-zone="${z}"][data-row="${row}"]`)){
+  item.value='';ink[item.dataset.key]='';item.classList.remove('wrong','right');
+ }
+ if(z==='L')updateLines();
+ focusSelected(activeCell);
+}
 function keypadAction(event){const button=event.target.closest('button');if(!button)return;
  if(button.dataset.num!==undefined){const had=activeCell;enterDigit(button.dataset.num);if(had&&had.isConnected)moveKeyCell(1);return;}
  switch(button.dataset.dock){
-  case 'back':
-   if(activeCell){
-    if(activeCell.value){enterDigit('');moveKeyCell(-1)}
-    else{const before=activeCell;moveKeyCell(-1);if(activeCell!==before)enterDigit('')}
-   }
-   break;
+  case 'back': backspaceKeyCell();break;
   case 'clear': if(activeCell)enterDigit('');break;
+  case 'row': clearKeyRow();break;
   case 'next': moveKeyCell(1);break;
   case 'prev': moveKeyCell(-1);break;
-  case 'verify':
-   if(activeCell?.dataset.zone==='M'||activeCell?.dataset.zone==='A')checkProof();
-   else checkDivide();
-   hideDock();break;
   case 'close': hideDock();break;
  }
 }
