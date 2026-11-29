@@ -321,7 +321,7 @@ function keydown(e){const t=e.target;if(!t.matches('input.cell-input'))return;
  if(t.readOnly&&/^[0-9]$/.test(e.key)){e.preventDefault();focusSelected(t);enterDigit(e.key);moveKeyCell(1);return}
  if(e.key==='Backspace'){
   e.preventDefault();focusSelected(t);
-  if(t.value){enterDigit('')}
+  if(t.value){enterDigit('');moveKeyCell(-1)}
   else{const prev=document.querySelector(`[data-zone="${t.dataset.zone}"][data-row="${t.dataset.row}"][data-col="${Number(t.dataset.col)-1}"]`);if(prev){focusSelected(prev);enterDigit('')}}
   return;
  }
@@ -372,7 +372,7 @@ function keypadAction(event){const button=event.target.closest('button');if(!but
  switch(button.dataset.dock){
   case 'back':
    if(activeCell){
-    if(activeCell.value){enterDigit('')}
+    if(activeCell.value){enterDigit('');moveKeyCell(-1)}
     else{const before=activeCell;moveKeyCell(-1);if(activeCell!==before)enterDigit('')}
    }
    break;
@@ -400,7 +400,7 @@ function init(){
  select('panRight').addEventListener('click',()=>select('divisionScroll').scrollBy({left:140,behavior:'smooth'}));
  window.addEventListener('resize',()=>requestAnimationFrame(updatePan));
  select('multiplyOrder').addEventListener('change',()=>{Object.keys(ink).filter(k=>k.startsWith('M:')).forEach(k=>delete ink[k]);drawCheck();select('proofFeedback').className='status';});
- document.addEventListener('pointerdown',e=>{const el=e.target.closest('input.cell-input');if(el)focusSelected(el)});
+ document.addEventListener('click',e=>{const el=e.target.closest('input.cell-input');if(el)focusSelected(el)});
  document.addEventListener('focusin',e=>{const el=e.target.closest('input.cell-input');if(el&&!dockOpen()&&!window.matchMedia('(pointer:coarse)').matches)focusSelected(el)});
  select('digitDock').addEventListener('click',keypadAction);select('digitDock').addEventListener('pointerdown',e=>e.preventDefault());select('keypadToggle').addEventListener('click',()=>{if(!activeCell)activeCell=document.querySelector('.cell-input');focusSelected(activeCell)});
  select('clear').addEventListener('click',reset);select('showSolution').addEventListener('click',describeSolution);
