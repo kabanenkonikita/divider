@@ -143,15 +143,48 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .mode-action{background:white;border:1px solid #c9d9ed;color:#285587;text-decoration:none}
 .mode-action:hover{background:#eaf3ff}
 @media(max-width:739px){.mode-nav{margin:2px 0 8px;gap:6px}.mode-now,.mode-action{font-size:11px;padding:7px 9px}}
+
+/* Одна и та же цифровая панель в уроках и свободной тренировке. */
+.lesson-dock[hidden],.lesson-toggle[hidden]{display:none!important}
+.lesson-dock{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));width:min(342px,calc(100vw - 16px));z-index:1000;background:#e9f1fc;box-shadow:0 8px 40px #091b3a66;border:1px solid #acc7ec;border-radius:18px;padding:8px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.lesson-dock-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:1px 3px 8px;font-size:12px;font-weight:780;color:#325b8b;white-space:nowrap}
+.lesson-dock-hide{background:white;border:1px solid #c1d3e8;border-radius:9px;padding:5px 11px;color:#29548d;font-weight:800;min-height:32px}
+.lesson-dock-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.lesson-dock-keys button{border:1px solid #bbcdeb;border-bottom:2px solid #8caedc;border-radius:10px;background:#fff;color:#1c477b;font-size:23px;font-weight:850;height:49px;touch-action:manipulation}
+.lesson-dock-keys button:active{background:#d0e2ff;transform:translateY(1px)}
+.lesson-dock-keys .lesson-action{font-size:17px;background:#dce8f8;color:#31577e}.lesson-dock-keys .lesson-clear{font-size:12px}.lesson-dock-keys .lesson-verify{grid-column:span 2;font-size:13px;background:#e0ecff}
+.digit-editor.lesson-selected,.digit-editor.lesson-selected:focus{box-shadow:inset 0 0 0 3px #1267e2;background:#d3e6ff;outline:none!important}
+.lesson-toggle{position:fixed;z-index:950;bottom:max(15px,env(safe-area-inset-bottom));right:14px;border:1px solid #2565d9;border-radius:14px;background:#2369e9;color:white;box-shadow:0 5px 22px #11365e77;padding:9px 13px;font-size:19px}
+body.lesson-pad-open .shell{padding-bottom:calc(280px + env(safe-area-inset-bottom))}
+.coach .feedback.good{background:#e0f9ee}.lesson-auto-note{font-size:11px;color:#35705b;margin-top:7px}
+@media(max-width:720px){
+ .lesson-dock{bottom:0;left:0;right:0;width:100%;max-width:100%;border-radius:18px 18px 0 0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-bottom:0}
+ .lesson-dock-keys button{height:44px;font-size:21px}
+ .lesson-dock-top{margin-bottom:6px}
+ body.lesson-pad-open .shell{padding-bottom:calc(268px + env(safe-area-inset-bottom))}
+ body.lesson-pad-open .top,body.lesson-pad-open .mode-nav{display:none}
+ body.lesson-pad-open .math-surface{scroll-margin-top:8px}
+}
+@media(max-width:380px){.lesson-dock-keys button{height:43px}}
 </style>
 </head>
 <body>
 <div class="shell">
- <header class="top"><div class="brand"><div class="brand-icon">÷</div><div><h1>Деление уголком</h1><p>Настоящие тетрадные клетки · сначала учимся, потом решаем сами</p></div></div><span class="pill">Версия 5.5 · режим тренировки для iPhone</span></header>
+ <header class="top"><div class="brand"><div class="brand-icon">÷</div><div><h1>Деление уголком</h1><p>Настоящие тетрадные клетки · сначала учимся, потом решаем сами</p></div></div><span class="pill">Версия 5.6 · удобный ввод и автопереход</span></header>
  <nav class="mode-nav" aria-label="Выбор режима"><span class="mode-now">📘 Уроки и объяснения</span><a class="mode-action" href="./practice.html">✏️ Свободная тренировка: 1–7 цифр на 1–4 цифры →</a></nav>
  <div class="layout"><aside class="sidebar"><div class="sidebar-top">Путь обучения</div><div class="level-list" id="levels"></div><div class="side-bottom">Все цифры вводятся <b>прямо в клетках</b>. Ошибку можно исправить. Каждый пример заканчивается проверкой умножением.</div></aside>
  <main class="main"><div class="eyebrow" id="sectionTitle"></div><h2 id="levelTitle"></h2><p class="lede" id="levelDesc"></p><div class="toolbar"><div class="chapter" id="chapter"></div><button class="minor-button" id="restart">↻ Начать уровень заново</button></div><div class="progress"><span id="progressFill"></span></div><section id="mainContent" aria-live="polite"></section></main></div>
 </div>
+<section class="lesson-dock" id="lessonDock" aria-label="Цифровая панель обучения" hidden>
+ <div class="lesson-dock-top"><span id="lessonDockTitle">Выбрана клетка</span><button type="button" class="lesson-dock-hide" data-lesson="close">Готово ×</button></div>
+ <div class="lesson-dock-keys" role="group" aria-label="Ввод цифр прямо в уголок">
+  <button type="button" data-lesson-num="1">1</button><button type="button" data-lesson-num="2">2</button><button type="button" data-lesson-num="3">3</button><button type="button" class="lesson-action" data-lesson="back" aria-label="Стереть цифру слева">⌫</button>
+  <button type="button" data-lesson-num="4">4</button><button type="button" data-lesson-num="5">5</button><button type="button" data-lesson-num="6">6</button><button type="button" class="lesson-action" data-lesson="prev" aria-label="Предыдущая клетка">←</button>
+  <button type="button" data-lesson-num="7">7</button><button type="button" data-lesson-num="8">8</button><button type="button" data-lesson-num="9">9</button><button type="button" class="lesson-action" data-lesson="next" aria-label="Следующая клетка">→</button>
+  <button type="button" class="lesson-action lesson-clear" data-lesson="clear">Очистить</button><button type="button" data-lesson-num="0">0</button><button type="button" class="lesson-action lesson-verify" data-lesson="verify">✓ Проверить</button>
+ </div>
+</section>
+<button id="lessonToggle" class="lesson-toggle" type="button" aria-label="Открыть цифровую панель" hidden>🔢</button>
 <script>
 (()=>{'use strict';
 const LEVELS=[
@@ -166,6 +199,8 @@ const LEVELS=[
 const KEY='division-notebook-5-progress';
 let done={};try{done=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
 let state={level:0,tasks:[],task:0,actions:[],step:0,drafts:{},status:'editing',message:'',hints:0,autoTimer:null};
+const LESSON_TOUCH=window.matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
+let lessonPadWanted=false,lessonSelected=null;
 const el=(id)=>document.getElementById(id);
 function rand(min,max){return Math.floor(Math.random()*(max-min+1))+min}
 function pick(list){return list[rand(0,list.length-1)]}
@@ -251,7 +286,7 @@ function dcell(action,index,attrs=''){const past=isPast(action),active=isCurrent
  return `<span class="grid-digit fixed${old}" ${attrs} ${past?`data-edit="${state.actions.indexOf(action)}" title="Нажми, чтобы изменить этот шаг" tabindex="0" role="button"`:''}>${safe(ch)}</span>`;
  }
  let arr=draftArr(action),val=arr[index]||'',bad=state.status==='error'?' problem':'';
- return `<span class="grid-digit current${bad}" ${attrs}><input class="digit-editor" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" autocapitalize="off" enterkeyhint="done" spellcheck="false" data-action="${safe(action.id)}" data-idx="${index}" aria-label="${safe(labelFor(action))}, цифра ${index+1} из ${action.value.length}" value="${safe(val)}"></span>`;
+ return `<span class="grid-digit current${bad}" ${attrs}><input class="digit-editor" type="text" inputmode="${LESSON_TOUCH?'none':'numeric'}" ${LESSON_TOUCH?'readonly':''} pattern="[0-9]*" maxlength="1" autocomplete="off" autocapitalize="off" enterkeyhint="done" spellcheck="false" data-action="${safe(action.id)}" data-idx="${index}" aria-label="${safe(labelFor(action))}, цифра ${index+1} из ${action.value.length}" value="${safe(val)}"></span>`;
 }
 function labelFor(action){const p={prefix:'Выбор первого неполного делимого',mulDigit:'Цифра произведения',mulCarry:'Перенос десятков',sumDigit:'Цифра суммы произведений',addTop:'Первое слагаемое проверки',addOperand:'Остаток — второе слагаемое',addDigit:'Цифра суммы с остатком',dividend:'Делимое',divisor:'Делитель',qdigit:'Цифра частного',product:'Произведение для вычитания',difference:'Разность после вычитания',bringdown:'Снесённая цифра',answerq:'Ответ: частное',answerr:'Ответ: остаток',checkq:'Частное в проверке',checkd:'Делитель в проверке',checkpartial:'Промежуточное произведение',checktotal:'Сумма произведений',addrest:'Остаток',checkfinal:'Сумма с остатком'};return p[action.type]||'Число'}
 function absSlot(x,y){return `style="grid-column:${x};grid-row:${y};"`}
@@ -409,7 +444,7 @@ function messageForError(action){
  return `Проверь число и его положение в клетках: ${labelFor(action).toLowerCase()}.`;
 }
 function currentFeedback(){if(state.status==='error')return `<div class="feedback bad" role="alert">✕ ${safe(state.message)}</div>`;if(state.status==='success')return `<div class="feedback good">✓ Верно! Число записано на своём месте.</div>`;if(state.message)return `<div class="feedback info">${safe(state.message)}</div>`;return''}
-function renderCoach(){const action=current(),guided=state.tasks[state.task].guided;if(!action)return'';const c=context(action);return `<aside class="coach" aria-live="polite"><div class="coach-label">${guided?'Учим шаг за шагом':'Решаем самостоятельно'} · шаг ${state.step+1} из ${state.actions.length}</div><h3>${c.title}</h3><p>${guided?c.body:independentText(action,c)}</p>${guided?`<div class="topic">${c.topic}</div>`:''}${currentFeedback()}<div class="coach-actions">${action.type==='compare'?`<button class="primary" id="matchBtn">✓ Проверка совпала</button>`:state.status==='success'?`<button class="primary" id="nextStep">Следующий шаг →</button>`:`<button class="primary" id="checkStep">${action.type==='prefix'?'Выбери цифру в уголке ↑':'Проверить шаг ↵'}</button>`}<button class="ghost" id="hintBtn">💡 ${state.hints?'Ещё подсказка':'Подсказка'}</button></div>${state.step>0?`<button class="ghost" style="margin-top:9px" id="undoStep">← Изменить предыдущий шаг</button>`:''}<div class="replay">Вводи цифры <strong>в самом уголке</strong>. Можно использовать клавишу Enter. ${guided?'': 'Если всё верно, следующий шаг откроется автоматически.'}</div></aside>`}
+function renderCoach(){const action=current(),guided=state.tasks[state.task].guided;if(!action)return'';const c=context(action);return `<aside class="coach" aria-live="polite"><div class="coach-label">${guided?'Учим шаг за шагом':'Решаем самостоятельно'} · шаг ${state.step+1} из ${state.actions.length}</div><h3>${c.title}</h3><p>${guided?c.body:independentText(action,c)}</p>${guided?`<div class="topic">${c.topic}</div>`:''}${currentFeedback()}${state.status==='success'?'<div class="lesson-auto-note">✓ Следующий шаг откроется сам. Можно нажать «Далее сейчас».</div>':''}<div class="coach-actions">${action.type==='compare'?`<button class="primary" id="matchBtn">✓ Проверка совпала</button>`:state.status==='success'?`<button class="primary" id="nextStep">Далее сейчас →</button>`:`<button class="primary" id="checkStep">${action.type==='prefix'?'Выбери цифру в уголке ↑':'Проверить шаг ↵'}</button>`}<button class="ghost" id="hintBtn">💡 ${state.hints?'Ещё подсказка':'Подсказка'}</button></div>${state.step>0?`<button class="ghost" style="margin-top:9px" id="undoStep">← Изменить предыдущий шаг</button>`:''}<div class="replay">Вводи цифры <strong>в самом уголке</strong>. Можно использовать клавишу Enter. После правильного ответа следующий шаг откроется сам.</div></aside>`}
 function independentText(action,c){switch(action.type){
  case'dividend':return'Впиши делимое слева от черты.';
  case'divisor':return'Впиши делитель справа от черты, над горизонтальной линией.';
@@ -438,8 +473,8 @@ function renderTask(){const {a,b,guided}=state.tasks[state.task];let title=LEVEL
 function renderFinished(){const {a,b}=state.tasks[state.task];const more=state.task+1<state.tasks.length;el('progressFill').style.width=`${((state.task+1)/state.tasks.length)*100}%`;el('mainContent').innerHTML=`<div class="summary"><h3>✓ Пример решён и проверен!</h3><p><strong>${a} : ${b} = ${state.quotient}${state.rest?' (ост. '+state.rest+')':''}</strong>. Обратная проверка: ${b} × ${state.quotient}${state.rest?' + '+state.rest:''} = ${a}. Отличная работа: ответ подтверждён письменными вычислениями.</p><div class="summary-actions"><button class="primary" id="nextTask">${more?'Следующий пример →':'Закончить уровень →'}</button><button class="ghost" id="sameTask">Повторить этот пример</button></div></div>`;renderLevels()}
 function renderLevelComplete(){done[String(state.level)]=true;try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}renderLevels();el('progressFill').style.width='100%';el('chapter').innerHTML='✓ Уровень пройден';el('mainContent').innerHTML=`<div class="level-complete"><div style="font-size:50px">🏆</div><h3>Уровень пройден!</h3><p>Ты научился записывать деление уголком и проверять каждый ответ. Следующий уровень чуть сложнее.</p><div class="summary-actions" style="justify-content:center"><button class="primary" id="goNextLevel">${state.level<LEVELS.length-1?'Перейти на следующий уровень →':'Пройти уровни заново ↻'}</button><button class="ghost" id="againLevel">Повторить уровень</button></div></div>`}
 function renderLevels(){const levels=LEVELS.map((l,i)=>{const group=i===0||LEVELS[i-1].group!==l.group?`<div class="side-group">${l.group}</div>`:'';return group+`<button class="level-btn ${state.level===i?'active':''}" data-level="${i}" title="${safe(l.name)}"><span class="level-num">${i+1}</span><span><span class="level-title">${safe(l.name)}</span><span class="level-short">${safe(l.short)}</span><span class="level-sub">${safe(l.desc)}</span></span>${done[String(i)]?'<span class="level-done">✓</span>':''}</button>`}).join('');el('levels').innerHTML=levels;}
-function render(){if(state.step>=state.actions.length){renderFinished();return;}renderTask();}
-function focusCurrent(preferLast=false){const all=[...document.querySelectorAll('.digit-editor')];if(!all.length)return;const c=all.find(x=>x.value==='')||all[preferLast?all.length-1:0];if(c){c.focus({preventScroll:true});if(c.select&&c.value)c.select()}}
+function render(){if(state.step>=state.actions.length){renderFinished();lessonSyncPad();return;}renderTask();lessonSyncPad();}
+function focusCurrent(preferLast=false){const all=[...document.querySelectorAll('.digit-editor')];if(!all.length)return;const c=all.find(x=>x.value==='')||all[preferLast?all.length-1:0];if(c){if(LESSON_TOUCH&&!lessonPadWanted)return;c.focus({preventScroll:true});if(c.select&&c.value)c.select()}}
 function enteredValue(action){let arr=draftArr(action);return arr.join('')}
 function allFilled(action){return draftArr(action).every(x=>x.length===1)}
 function validate(){const action=current();if(!action)return;if(action.type==='compare'){nextAction();return}
@@ -449,15 +484,16 @@ function validate(){const action=current();if(!action)return;if(action.type==='c
  }
  if(!allFilled(action)){state.status='error';state.message='Заполни все подсвеченные клетки этого шага.';render();focusCurrent();return}
  if(enteredValue(action)!==action.value){state.status='error';state.message=messageForError(action);render();focusCurrent(true);return}
- state.status='success';state.message='';render();if(!state.tasks[state.task].guided){state.autoTimer=setTimeout(()=>{if(state.status==='success')nextAction()},750)}}
+ state.status='success';state.message='';render();scheduleLessonNext()}
+function scheduleLessonNext(){clearTimeout(state.autoTimer);state.autoTimer=setTimeout(()=>{if(state.status==='success')nextAction()},state.tasks[state.task].guided?1050:650)}
 function nextAction(){clearTimeout(state.autoTimer);if(state.status!=='success'&&current()?.type!=='compare')return;state.step++;state.status='editing';state.message='';state.hints=0;render();focusCurrent();}
 function rewind(index){clearTimeout(state.autoTimer);if(index<0||index>=state.actions.length)return;for(let k=index+1;k<state.actions.length;k++)delete state.drafts[state.actions[k].id];state.step=index;state.status='editing';state.message='Исправь число прямо в клетках. Все последующие действия можно пройти заново.';state.hints=0;render();focusCurrent(true)}
 function handleDigitInput(e){let target=e.target;if(!target.matches('.digit-editor'))return;let action=current();if(!action||target.dataset.action!==action.id)return;let idx=Number(target.dataset.idx),val=target.value.replace(/[^0-9]/g,'');val=val.slice(-1);target.value=val;draftArr(action)[idx]=val;
  if(state.status==='error'){state.status='editing';state.message='';document.querySelectorAll('.grid-digit.problem').forEach(x=>x.classList.remove('problem'));const f=document.querySelector('.feedback.bad');if(f)f.remove()}
- if(val){const inputs=[...document.querySelectorAll('.digit-editor')],pos=inputs.indexOf(target);if(pos>=0&&pos<inputs.length-1){inputs[pos+1].focus();inputs[pos+1].select();}}
+ if(val){const inputs=[...document.querySelectorAll('.digit-editor')],pos=inputs.indexOf(target);if(pos>=0&&pos<inputs.length-1){lessonSelected={actionId:action.id,idx:Number(inputs[pos+1].dataset.idx)};inputs[pos+1].focus({preventScroll:true});inputs[pos+1].select();lessonSyncPad();}}
  if(allFilled(action))validate();}
 function pasteDigits(e){const target=e.target;if(!target.matches('.digit-editor'))return;e.preventDefault();const src=(e.clipboardData?.getData('text')||'').replace(/[^0-9]/g,'');if(!src)return;let inputs=[...document.querySelectorAll('.digit-editor')],start=inputs.indexOf(target);const act=current();if(!act)return;for(let i=0;i<src.length&&start+i<inputs.length;i++){inputs[start+i].value=src[i];draftArr(act)[start+i]=src[i]}if(allFilled(act))validate();else focusCurrent()}
-function keyInput(e){const target=e.target;if(target.matches('.digit-editor')){let inputs=[...document.querySelectorAll('.digit-editor')],index=inputs.indexOf(target),act=current();if(e.key==='Enter'){e.preventDefault();if(state.status==='success')nextAction();else validate()}else if(e.key==='Backspace'&&!target.value&&index>0){inputs[index-1].focus();inputs[index-1].select()}else if(e.key==='ArrowLeft'&&index>0){e.preventDefault();inputs[index-1].focus();inputs[index-1].select()}else if(e.key==='ArrowRight'&&index+1<inputs.length){e.preventDefault();inputs[index+1].focus();inputs[index+1].select()}return}
+function keyInput(e){const target=e.target;if(target.matches('.digit-editor')){let inputs=[...document.querySelectorAll('.digit-editor')],index=inputs.indexOf(target),act=current();if(LESSON_TOUCH&&/^[0-9]$/.test(e.key)){e.preventDefault();lessonSelectCell(target);lessonEnterDigit(e.key);return;}if(e.key==='Escape'){lessonHidePad();return;}if(e.key==='Enter'){e.preventDefault();if(state.status==='success')nextAction();else validate()}else if(e.key==='Backspace'){e.preventDefault();if(target.value){target.value='';target.dispatchEvent(new Event('input',{bubbles:true}));lessonSelected={actionId:act.id,idx:index};}else if(index>0){let prev=inputs[index-1];prev.value='';prev.dispatchEvent(new Event('input',{bubbles:true}));lessonSelected={actionId:act.id,idx:index-1};prev.focus({preventScroll:true});}lessonSyncPad();}else if(e.key==='ArrowLeft'&&index>0){e.preventDefault();inputs[index-1].focus();inputs[index-1].select()}else if(e.key==='ArrowRight'&&index+1<inputs.length){e.preventDefault();inputs[index+1].focus();inputs[index+1].select()}return}
  if(e.key==='Enter'&&state.status==='success'){e.preventDefault();nextAction()}
  if((e.key==='Enter'||e.key===' ')&&target.matches('[data-edit]')){e.preventDefault();rewind(Number(target.dataset.edit))}}
 function tap(e){const t=e.target.closest('button,[data-edit]');if(!t)return;
@@ -465,7 +501,7 @@ function tap(e){const t=e.target.closest('button,[data-edit]');if(!t)return;
   const action=current();if(action?.type!=='prefix')return;
   const selected=Number(t.dataset.prefixLength);
   if(selected!==action.length){state.status='error';state.message=messageForError(action);render();return;}
-  state.drafts[action.id]=[String(selected)];state.status='success';state.message='';render();return;
+  state.drafts[action.id]=[String(selected)];state.status='success';state.message='';render();scheduleLessonNext();return;
  }
  if(t.dataset.level!==undefined){startLevel(Number(t.dataset.level));return}
  if(t.dataset.edit!==undefined){rewind(Number(t.dataset.edit));return}
@@ -478,7 +514,41 @@ function tap(e){const t=e.target.closest('button,[data-edit]');if(!t)return;
  if(t.id==='sameTask'){startTask();return}
  if(t.id==='nextTask'){if(state.task+1<state.tasks.length){state.task++;startTask()}else renderLevelComplete();return}
  if(t.id==='goNextLevel'){startLevel(state.level<LEVELS.length-1?state.level+1:0);return}}
+
+function lessonInputs(){return [...document.querySelectorAll('.digit-editor')];}
+function lessonFindSelected(){const cells=lessonInputs();if(!cells.length)return null;return cells.find(x=>x.dataset.action===lessonSelected?.actionId&&Number(x.dataset.idx)===lessonSelected?.idx)||cells.find(x=>x.value==='')||cells[cells.length-1]||null;}
+function lessonSyncPad(){
+ const pad=el('lessonDock'),toggle=el('lessonToggle');if(!pad)return;
+ const available=lessonInputs().length>0&&state.status!=='success'&&current()?.type!=='prefix';
+ const display=lessonPadWanted&&available;
+ pad.hidden=!display;document.body.classList.toggle('lesson-pad-open',display);
+ toggle.hidden=display||!available;
+ document.querySelectorAll('.lesson-selected').forEach(x=>x.classList.remove('lesson-selected'));
+ if(display){const cell=lessonFindSelected();if(cell){cell.classList.add('lesson-selected');lessonSelected={actionId:cell.dataset.action,idx:Number(cell.dataset.idx)};el('lessonDockTitle').textContent=(cell.getAttribute('aria-label')||'Цифра').split(',')[0];}}
+}
+function lessonScrollToCell(cell){
+ if(!cell)return;
+ requestAnimationFrame(()=>{
+  if(!cell.isConnected||el('lessonDock').hidden)return;
+  const rect=cell.getBoundingClientRect(),dockH=el('lessonDock').getBoundingClientRect().height,limit=window.innerHeight-dockH-14;
+  if(rect.bottom>limit)window.scrollBy({top:rect.bottom-limit+24,behavior:'instant'});
+  else if(rect.top<8)window.scrollBy({top:rect.top-14,behavior:'instant'});
+  const pane=cell.closest('.notebook-box');if(pane){const r=pane.getBoundingClientRect(),c=cell.getBoundingClientRect();if(c.right>r.right-8)pane.scrollLeft+=c.right-r.right+20;if(c.left<r.left+8)pane.scrollLeft-=r.left-c.left+20;}
+ });
+}
+function lessonSelectCell(cell){if(!cell||!cell.matches('.digit-editor'))return;lessonPadWanted=true;lessonSelected={actionId:cell.dataset.action,idx:Number(cell.dataset.idx)};lessonSyncPad();if(document.activeElement!==cell)cell.focus({preventScroll:true});lessonScrollToCell(cell);}
+function lessonHidePad(){lessonPadWanted=false;lessonSyncPad();document.activeElement?.blur?.()}
+function lessonEnterDigit(value){const input=lessonFindSelected();if(!input)return;lessonSelected={actionId:input.dataset.action,idx:Number(input.dataset.idx)};input.value=value;input.dispatchEvent(new Event('input',{bubbles:true}));lessonSyncPad();}
+function lessonMoveCell(delta){const cells=lessonInputs(),now=lessonFindSelected(),idx=cells.indexOf(now);if(idx<0)return;const other=cells[idx+delta];if(other)lessonSelectCell(other);}
+function lessonBackspace(){const input=lessonFindSelected();if(!input)return;if(input.value){lessonSelectCell(input);lessonEnterDigit('');return}const cells=lessonInputs(),idx=cells.indexOf(input);if(idx>0){lessonSelectCell(cells[idx-1]);lessonEnterDigit('');}}
+function lessonKeypadClick(e){const button=e.target.closest('button');if(!button)return;
+ if(button.dataset.lessonNum!==undefined){lessonEnterDigit(button.dataset.lessonNum);return;}
+ switch(button.dataset.lesson){case 'back':lessonBackspace();break;case 'clear':lessonEnterDigit('');break;case 'prev':lessonMoveCell(-1);break;case 'next':lessonMoveCell(1);break;case 'verify':if(state.status==='success')nextAction();else validate();break;case 'close':lessonHidePad();break;}
+}
 document.addEventListener('input',handleDigitInput);document.addEventListener('paste',pasteDigits);document.addEventListener('keydown',keyInput);document.addEventListener('click',tap);
+document.addEventListener('pointerdown',e=>{const input=e.target.closest('.digit-editor');if(input){if(LESSON_TOUCH)e.preventDefault();lessonSelectCell(input);}});
+document.addEventListener('focusin',e=>{const input=e.target.closest('.digit-editor');if(input&&(!LESSON_TOUCH||lessonPadWanted))lessonSelectCell(input);});
+el('lessonDock').addEventListener('click',lessonKeypadClick);el('lessonDock').addEventListener('pointerdown',e=>e.preventDefault());el('lessonToggle').addEventListener('click',()=>{const cell=lessonFindSelected();if(cell)lessonSelectCell(cell);});
 window.__trainerDebug={getState:()=>({level:state.level,task:state.task,step:state.step,actions:state.actions.map(a=>({id:a.id,type:a.type,value:a.value})),status:state.status}),startLevel,buildActions,computeStages,goNext:nextAction};
 startLevel(0);
 })();
