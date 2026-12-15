@@ -187,11 +187,12 @@ body.lesson-dock-open .shell{padding-bottom:280px}
 @media(max-width:739px){.school-work{grid-template-columns:minmax(0,1fr)}.school-cycle span{font-size:10px}.school-notebook{min-height:130px;--cell:clamp(30px,10vw,40px)}.school-explain{padding:12px}.school-explain h3{font-size:17px}.school-explain p{font-size:14px}.school-demo-title{font-size:16px}.school-rule{font-size:12px}}
 .school-story{background:#fff;border:1px solid #d6e5fa;border-radius:12px;padding:12px;font-size:15px;display:grid;gap:9px;text-align:center}.school-objects{font-size:24px;letter-spacing:4px;overflow-wrap:anywhere}.school-recipients{border-radius:10px;padding:10px;background:#e4f3ff;font-size:17px}.school-exchange{color:#2064dd;font-weight:800;font-size:13px}.school-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.school-sum span{border:1px solid #c1d7f5;background:#eff6ff;border-radius:9px;padding:6px}.school-error-diagrams{display:flex;gap:16px;flex-wrap:wrap;margin:10px 0}.school-error-diagrams pre{margin:0;background:white;padding:12px;border-radius:8px;font:700 17px/1.4 monospace}
 .dot-compare{margin:14px 0 0;padding:10px;background:#fff;border:1px solid #c9dcf7;border-radius:12px;text-align:center}.dot-caption{font-size:12px;font-weight:800;color:#45658a;margin-bottom:8px}.dot-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dot-card{background:#f5f9ff;padding:8px 4px;border-radius:9px;font-size:13px}.dot-groups,.dot-arrows,.dot-slots{display:flex;justify-content:center;gap:5px;margin-top:3px}.dot-groups span,.dot-arrows span,.dot-slots span{display:grid;place-items:center;min-width:25px;height:25px;border-radius:5px;font-weight:800}.dot-groups span{background:#e5edf8;color:#314d73}.dot-groups span.dot-prefix{background:#dcecff;border:1px solid #6b9eea;color:#1458bf}.dot-arrows span{color:#6d87aa}.dot-slots span{color:#2164dd}.dot-card>b:last-child{display:block;margin-top:5px}
+.dot-drill p{margin:10px 0}.dot-pick-row{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:12px 0}.dot-digit,.dot-number{background:white;color:#1e3455;border:1px solid #a6c4ec;border-radius:8px;min-width:44px;height:48px;font-size:23px;font-weight:800;padding:4px 8px}.dot-digit.dot-picked,.dot-number.dot-picked{background:#dff7ed;border-color:#52b88c;color:#087451;opacity:1}.dot-digit.dot-mistake,.dot-number.dot-mistake{background:#fff0f1;border-color:#da8391;color:#a12b43}.dot-divider{font-size:25px;font-weight:800;color:#1e3455;margin-left:3px}.dot-drill .primary{min-height:44px}@media(max-width:374px){.dot-digit,.dot-number{min-width:39px;height:44px;font-size:21px}}
 </style>
 </head>
 <body>
 <div class="shell">
- <header class="top"><div class="brand"><div class="brand-icon">÷</div><div><h1>Деление уголком</h1><p>Настоящие тетрадные клетки · сначала учимся, потом решаем сами</p></div></div><span class="pill">Версия 5.9.1 · урок 6</span></header>
+ <header class="top"><div class="brand"><div class="brand-icon">÷</div><div><h1>Деление уголком</h1><p>Настоящие тетрадные клетки · сначала учимся, потом решаем сами</p></div></div><span class="pill">Версия 5.9.2 · урок 6</span></header>
  <nav class="mode-nav" aria-label="Выбор режима"><span class="mode-now">📘 Уроки и объяснения</span><button class="mode-action" id="schoolShortcut" type="button">★ Пропустил урок? Начни здесь</button><a class="mode-action" href="./practice.html">✏️ Свободная тренировка: 1–7 цифр на 1–4 цифры →</a></nav>
  <div class="layout"><aside class="sidebar"><div class="sidebar-top">Путь обучения</div><div class="level-list" id="levels"></div><div class="side-bottom">Все цифры вводятся <b>прямо в клетках</b>. Ошибку можно исправить. Каждый пример заканчивается проверкой умножением.</div></aside>
  <main class="main"><div class="eyebrow" id="sectionTitle"></div><h2 id="levelTitle"></h2><p class="lede" id="levelDesc"></p><div class="toolbar"><div class="chapter" id="chapter"></div><button class="minor-button" id="restart">↻ Начать уровень заново</button></div><div class="progress"><span id="progressFill"></span></div><section id="mainContent" aria-live="polite"></section></main></div>
@@ -230,6 +231,7 @@ let lessonPadPreferred=false,lessonPadIndex=0;
 function isTouchLesson(){return window.matchMedia('(pointer:coarse)').matches;}
 const el=(id)=>document.getElementById(id);
 let schoolTheory=false,schoolDemoIndex=0,schoolStep=0,schoolChoice=null,schoolExtra=null,schoolExtraIndex=0,schoolExtraChoice=null;
+let schoolDotIndex=0,schoolDotPrefix=0,schoolDotAnswer=0,schoolDotDone=false;
 const SCHOOL_DEMOS=[
  {a:536,b:4,title:'№ 1 · делим шарики поровну',question:'Почему после деления сотен получили 13 десятков?',options:['Оставшуюся сотню разменяли на 10 десятков и прибавили 3 десятка','К 3 десяткам прибавили 1 десяток','Всегда приписываем 1 слева'],correct:0,why:'Одна сотня — это 10 десятков. Вместе с исходными 3 десятками получаем 13 десятков.'},
  {a:134,b:2,title:'№ 2 · если первой цифры мало',question:'Почему в начале берём 13, а не только 1?',options:['1 меньше 2, а 13 уже можно разделить на 2','Нужно всегда брать две цифры','Потому что 4 — последняя цифра'],correct:0,why:'Если первая цифра меньше делителя, присоединяем следующую. Так находим первое неполное делимое.'},
@@ -249,8 +251,9 @@ function buildSchoolDemo(a,b){
  const place=['единиц','десятков','сотен','тысяч'];
  const unit=place[ds.length-first.prefixLength];
  const firstText=first.prefixLength>1?'Первая цифра '+ds[0]+' меньше '+b+': её одной не хватает. Присоединяем следующую цифру. ':'Первой цифры '+ds[0]+' уже достаточно. ';
- push('prefix','Находим первое неполное делимое',firstText+'Берём <b>'+first.partial+'</b> (разряд '+unit+'). Это начало деления: всё, что мы взяли слева, даст только <b>одну</b> первую цифру ответа. Каждая ещё не взятая цифра справа даст ещё одну цифру ответа.',0);
- push('count','Отмечаем число цифр частного','Точки — это места для будущих цифр ответа, а не сами цифры. <b>Правило: одна точка за всё первое неполное делимое и ещё по одной за каждую оставшуюся справа цифру.</b> Здесь берём '+first.partial+', справа осталось '+(ds.length-first.prefixLength)+'. Получаем: 1 + '+(ds.length-first.prefixLength)+' = <b>'+stages.length+'</b>. Столько точек ставим под делителем.'+(a===536&&b===4?'<br><br>Сравни со 100 : 4: 1 меньше 4, поэтому начинаем с 10. За 10 ставим одну точку, за оставшийся 0 — ещё одну. Всего две точки, а не три. Деление начнётся с десятков, а не с сотен.':''),0);
+ push('prefix','Находим первое неполное делимое',firstText+'Читаем число слева направо. Останавливаемся, как только получилось число, которое больше делителя или равно ему. Это <b>'+first.partial+'</b> — первое неполное делимое.',0);
+ push('count','Отмечаем число цифр частного','<b>1.</b> Слева ищем первое число, которое ≥ делителю.<br><b>2.</b> За всё это число ставим одну точку.<br><b>3.</b> За каждую оставшуюся справа цифру ставим ещё по точке. Нули тоже считаем!<br><br>Здесь: '+first.partial+' → одна точка. '+(ds.length-first.prefixLength?'Справа ещё цифры: '+ds.slice(first.prefixLength).split('').join(', ')+'.':'Справа цифр больше нет.')+' Итого <b>'+stages.length+'</b> '+(stages.length===1?'точка':stages.length<5?'точки':'точек')+'. Столько цифр будет в частном. Само деление пока не выполняем.',0);
+ if(a===536&&b===4)push('dotPractice','Тренируемся расставлять точки','Сначала выдели первое неполное делимое, затем укажи число точек. Делить и искать ответ не нужно!');
  for(const t of stages){
   const i=t.index,unit=place[ds.length-1-t.idx];
   if(i>0){const prev=stages[i-1];push('bring','Сносим ровно одну цифру','Остаток в разряде '+place[ds.length-1-prev.idx]+': '+prev.rem+'. Переходим к следующему разряду: '+prev.rem+' × 10 + '+t.bring+' = <b>'+t.partial+'</b>. Сносим цифру '+t.bring+' из исходного числа. '+(t.partial<b?'Число меньше делителя, но место в частном всё равно есть.':'Теперь делим новое неполное делимое.'),i);}
@@ -291,15 +294,36 @@ function schoolFigure(d,model,index){
  const rows=Math.max(3,3+2*Math.max(0,cur.stage),cur.kind==='verify'?1+2*stages.length:0);
  return '<div class="division-figure"><div class="left-figure" style="--left-cols:'+(n+1)+';grid-template-rows:repeat('+rows+',var(--cell))">'+left+'</div><div class="right-figure" style="--right-cols:'+Math.max(2,stages.length)+';grid-template-rows:repeat(2,var(--cell))"><span class="corner-bar"></span>'+right+'</div></div>'+(cur.kind==='count'&&d.a===536&&d.b===4?schoolDotComparison():'');
 }
+const SCHOOL_DOT_TASKS=[[84,4],[24,6],[400,4],[399,4],[100,4],[408,4],[1000,5],[9000,9],[24506,7],[8,8]];
+function schoolDotInfo(a,b){
+ const ds=String(a);let k=1;
+ while(k<ds.length&&Number(ds.slice(0,k))<b)k++;
+ return {ds,k,n:ds.length-k+1,prefix:Number(ds.slice(0,k))};
+}
+function schoolDotActive(){return schoolTheory&&SCHOOL_DEMOS[schoolDemoIndex].a===536&&buildSchoolDemo(536,4).steps[schoolStep]?.kind==='dotPractice'}
+function schoolDotReset(){schoolDotIndex=0;schoolDotPrefix=0;schoolDotAnswer=0;schoolDotDone=false}
+function renderSchoolDotPractice(){
+ if(schoolDotDone)return '<div class="school-explain"><h3>🎉 Все 10 примеров пройдены!</h3><p>Ты умеешь определять количество цифр в частном ещё до деления. Теперь применим правило в уголке.</p><button class="ghost" id="dotRepeat">Потренироваться ещё раз ↻</button></div>';
+ const [a,b]=SCHOOL_DOT_TASKS[schoolDotIndex],{ds,k,n,prefix}=schoolDotInfo(a,b);
+ const chosen=schoolDotPrefix,valid=chosen===k,correct=valid&&schoolDotAnswer===n;
+ const choices=ds.split('').map((c,i)=>'<button type="button" class="dot-digit '+(chosen&&i<chosen?(valid?'dot-picked':'dot-mistake'):'')+'" data-dot-prefix="'+(i+1)+'" aria-label="Взять первые '+(i+1)+' цифр" '+(valid?'disabled':'')+'>'+c+'</button>').join('');
+ let html='<div class="school-explain dot-drill"><div class="coach-label">ПРИМЕР '+(schoolDotIndex+1)+' ИЗ '+SCHOOL_DOT_TASKS.length+'</div><h3>'+a+' : '+b+'</h3><p><b>1.</b> Нажми последнюю цифру первого неполного делимого. Все цифры слева от неё тоже выделятся.</p><div class="dot-pick-row">'+choices+'<span class="dot-divider">│ '+b+'</span></div>';
+ if(chosen&&!valid){const v=Number(ds.slice(0,chosen));html+='<div role="status" class="feedback bad">'+(v<b?v+' меньше '+b+'. Присоедини ещё одну цифру справа.':'Ты взял слишком много цифр. Найди самое первое число слева, которое не меньше '+b+'.')+'</div>';}
+ if(valid){html+='<div class="feedback good">Верно! Первое неполное делимое: '+prefix+'.</div><p><b>2.</b> Сколько точек поставишь под делителем?</p><div class="dot-pick-row">'+Array.from({length:ds.length},(_,i)=>'<button type="button" class="dot-number '+(schoolDotAnswer===i+1?(correct?'dot-picked':'dot-mistake'):'')+'" data-dot-count="'+(i+1)+'" '+(correct?'disabled':'')+'>'+(i+1)+'</button>').join('')+'</div>';
+ if(schoolDotAnswer&&!correct)html+='<div role="status" class="feedback bad">За выделенное число — одна точка. Посчитай оставшиеся цифры справа и прибавь их количество.</div>';
+ if(correct)html+='<div class="feedback good">Верно! 1 + '+(ds.length-k)+' = '+n+'. '+Array(n).fill('●').join(' ')+'<br>Именно столько цифр будет в частном.</div><button class="primary" id="dotNext">'+(schoolDotIndex+1===SCHOOL_DOT_TASKS.length?'Завершить тренировку →':'Следующий пример →')+'</button>';
+ }
+ return html+'</div>';
+}
 function schoolDotComparison(){
  const card=(a,b)=>{
-  const ds=String(a),k=computeStages(a,b)[0].prefixLength,n=ds.length-k+1;
+  const {ds,k,n}=schoolDotInfo(a,b);
   return '<div class="dot-card"><b>'+a+' : '+b+'</b><div class="dot-groups"><span class="dot-prefix">'+ds.slice(0,k)+'</span>'+ds.slice(k).split('').map(c=>'<span>'+c+'</span>').join('')+'</div><div class="dot-arrows">'+Array(n).fill('<span>↓</span>').join('')+'</div><div class="dot-slots">'+Array(n).fill('<span>●</span>').join('')+'</div><b>'+n+' '+'точки'+'</b></div>';
  };
  return '<div class="dot-compare"><div class="dot-caption">Одна группа → одна цифра частного</div><div class="dot-cards">'+card(536,4)+card(100,4)+'</div></div>';
 }
 function openSchoolTheory(){
- schoolTheory=true;schoolDemoIndex=0;schoolStep=0;schoolChoice=null;
+ schoolTheory=true;schoolDemoIndex=0;schoolStep=0;schoolChoice=null;schoolDotReset();
  state.actions=[];state.step=0;state.status='editing';renderSchoolTheory();
 }
 function renderSchoolTheory(){
@@ -317,14 +341,15 @@ function renderSchoolTheory(){
  if(!quiz){html+='<div class="coach-label">ШАГ '+(schoolStep+1)+'</div><h3>'+step.title+'</h3><p>'+step.body+'</p>';}
  else{html+='<div class="coach-label">МИНИ-ВОПРОС</div><h3>'+d.question+'</h3><div class="school-options">'+d.options.map((v,i)=>'<button class="ghost '+(schoolChoice===i?(correct?'school-correct':'school-wrong'):'')+'" data-school-choice="'+i+'" '+(correct?'disabled':'')+'>'+v+'</button>').join('')+'</div>';
  if(schoolChoice!==null)html+='<div role="status" class="feedback '+(correct?'good':'bad')+'">'+(correct?'Верно! '+d.why:'Попробуй ещё раз. Посмотри на уголок или вернись на предыдущий шаг.')+'</div>';}
- html+='</div></div><div class="school-controls"><button class="ghost" id="schoolPrev" '+(schoolDemoIndex===0&&schoolStep===0?'disabled':'')+'>← Назад</button>';
- if(!quiz)html+='<button class="primary" id="schoolNext">'+(schoolStep===model.steps.length-1?'Проверить понимание →':'Следующий шаг →')+'</button>';
+ html+='</div></div>';if(!quiz&&step.kind==='dotPractice')html= '<h3 class="school-demo-title">'+step.title+'</h3>'+renderSchoolDotPractice();html+='<div class="school-controls"><button class="ghost" id="schoolPrev" '+(schoolDemoIndex===0&&schoolStep===0?'disabled':'')+'>← Назад</button>';
+ if(!quiz)html+='<button class="primary" id="schoolNext" '+(step.kind==='dotPractice'&&!schoolDotDone?'disabled':'')+'>'+(schoolStep===model.steps.length-1?'Проверить понимание →':'Следующий шаг →')+'</button>';
  else html+='<button class="primary" id="schoolNext" '+(!correct?'disabled':'')+'>'+(lastDemo?'К заданиям учебника →':'Следующий пример →')+'</button>';
  html+='</div><div class="school-rule"><b>Запомни:</b> сначала ищем первое неполное делимое. Затем повторяем: делим, умножаем, вычитаем, сносим следующую цифру. Если цифр больше нет — останавливаемся и проверяем ответ. Остаток всегда меньше делителя.</div>';
  el('mainContent').innerHTML=html;renderLevels();
 }
 function schoolNext(){
  const d=SCHOOL_DEMOS[schoolDemoIndex],len=buildSchoolDemo(d.a,d.b).steps.length;
+ if(schoolDotActive()&&!schoolDotDone)return;
  if(schoolStep<len){schoolStep++;schoolChoice=null;renderSchoolTheory();return;}
  if(schoolChoice!==d.correct)return;
  if(schoolDemoIndex+1<SCHOOL_DEMOS.length){schoolDemoIndex++;schoolStep=0;schoolChoice=null;renderSchoolTheory();return;}
@@ -716,6 +741,15 @@ function tap(e){const t=e.target.closest('button,[data-edit]');if(!t)return;
   return;
  }
  if(schoolTheory){
+  if(schoolDotActive()){
+   if(t.id==='dotRepeat'){schoolDotReset();renderSchoolTheory();return}
+   if(!schoolDotDone){
+    const [a,b]=SCHOOL_DOT_TASKS[schoolDotIndex],{ds,k,n}=schoolDotInfo(a,b);
+    if(t.dataset.dotPrefix!==undefined){const p=Number(t.dataset.dotPrefix);if(schoolDotPrefix!==k&&p>=1&&p<=ds.length){schoolDotPrefix=p;schoolDotAnswer=0;renderSchoolTheory()}return}
+    if(t.dataset.dotCount!==undefined){const v=Number(t.dataset.dotCount);if(schoolDotPrefix===k&&schoolDotAnswer!==n&&v>=1&&v<=ds.length){schoolDotAnswer=v;renderSchoolTheory()}return}
+    if(t.id==='dotNext'){if(schoolDotPrefix===k&&schoolDotAnswer===n){if(schoolDotIndex+1===SCHOOL_DOT_TASKS.length)schoolDotDone=true;else{schoolDotIndex++;schoolDotPrefix=0;schoolDotAnswer=0}renderSchoolTheory()}return}
+   }
+  }
   if(t.dataset.level!==undefined){startLevel(Number(t.dataset.level));return}
   if(t.id==='restart'){startLevel(SCHOOL_LEVEL);return}
   if(t.id==='schoolNext'){schoolNext();return}
