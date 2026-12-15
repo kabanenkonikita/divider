@@ -169,12 +169,28 @@ body.lesson-dock-open .shell{padding-bottom:280px}
  body.lesson-dock-open .question{margin-bottom:6px}
 }
 @media(max-width:380px){.lesson-digit-keys button{height:43px}.lesson-digit-dock{padding-left:7px;padding-right:7px}}
+/* Read-only, step-by-step school demonstration. */
+.school-cycle{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 15px}
+.school-cycle span{background:#f0f5fc;border:1px solid #dae5f4;border-radius:10px;text-align:center;padding:8px 3px;color:#47658a;font-size:12px;font-weight:750}
+.school-cycle span.active{background:#dcecff;border-color:#77a8f4;color:#1251a6}
+.school-demo-title{font-size:19px;margin:9px 0 12px}
+.school-work{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+.school-notebook{min-height:180px}
+.school-notebook .school-highlight{color:#155bc2;background:#dcecff;box-shadow:inset 0 0 0 2px #5d99ed;border-radius:5px}
+.school-explain{background:#edf5ff;border:1px solid #bed7fb;border-radius:14px;padding:16px;min-width:0}
+.school-explain h3{font-size:19px;line-height:1.3;margin:4px 0 10px}.school-explain p{margin:0;color:#355478;line-height:1.6}
+.school-controls{display:flex;gap:10px;justify-content:space-between;margin:16px 0}
+.school-options{display:grid;gap:8px}.school-options button{text-align:left;min-height:44px;font-size:14px}
+.school-options button.school-correct{background:#dff7ed;border-color:#69c5a4;color:#086e51;opacity:1}
+.school-options button.school-wrong{background:#fff0f1;border-color:#df8794;color:#a12b43}
+.school-rule{font-size:14px;background:#f4f8fe;border:1px solid #d9e6fa;padding:12px;border-radius:11px;color:#355478}
+@media(max-width:739px){.school-work{grid-template-columns:minmax(0,1fr)}.school-cycle span{font-size:10px}.school-notebook{min-height:130px;--cell:clamp(30px,10vw,40px)}.school-explain{padding:12px}.school-explain h3{font-size:17px}.school-explain p{font-size:14px}.school-demo-title{font-size:16px}.school-rule{font-size:12px}}
 </style>
 </head>
 <body>
 <div class="shell">
- <header class="top"><div class="brand"><div class="brand-icon">÷</div><div><h1>Деление уголком</h1><p>Настоящие тетрадные клетки · сначала учимся, потом решаем сами</p></div></div><span class="pill">Версия 5.7 · удобный ввод</span></header>
- <nav class="mode-nav" aria-label="Выбор режима"><span class="mode-now">📘 Уроки и объяснения</span><a class="mode-action" href="./practice.html">✏️ Свободная тренировка: 1–7 цифр на 1–4 цифры →</a></nav>
+ <header class="top"><div class="brand"><div class="brand-icon">÷</div><div><h1>Деление уголком</h1><p>Настоящие тетрадные клетки · сначала учимся, потом решаем сами</p></div></div><span class="pill">Версия 5.8 · школьный урок</span></header>
+ <nav class="mode-nav" aria-label="Выбор режима"><span class="mode-now">📘 Уроки и объяснения</span><button class="mode-action" id="schoolShortcut" type="button">★ Пропустил урок? Начни здесь</button><a class="mode-action" href="./practice.html">✏️ Свободная тренировка: 1–7 цифр на 1–4 цифры →</a></nav>
  <div class="layout"><aside class="sidebar"><div class="sidebar-top">Путь обучения</div><div class="level-list" id="levels"></div><div class="side-bottom">Все цифры вводятся <b>прямо в клетках</b>. Ошибку можно исправить. Каждый пример заканчивается проверкой умножением.</div></aside>
  <main class="main"><div class="eyebrow" id="sectionTitle"></div><h2 id="levelTitle"></h2><p class="lede" id="levelDesc"></p><div class="toolbar"><div class="chapter" id="chapter"></div><button class="minor-button" id="restart">↻ Начать уровень заново</button></div><div class="progress"><span id="progressFill"></span></div><section id="mainContent" aria-live="polite"></section></main></div>
 </div>
@@ -199,12 +215,103 @@ const LEVELS=[
  {group:'РАЗДЕЛ 3 · ДВУЗНАЧНЫЙ ДЕЛИТЕЛЬ',name:'Делим на двузначное',desc:'Подбор цифры частного и письменная проверка умножением на двузначное число.',short:'На 2 цифры',guided:[[288,12],[624,24]],number:3},
  {group:'РАЗДЕЛ 3 · ДВУЗНАЧНЫЙ ДЕЛИТЕЛЬ',name:'На двузначное с остатком',desc:'Самые сложные примеры: несколько шагов деления и полная проверка умножением и сложением.',short:'С остатком',guided:[[295,12],[725,24]],number:3}
 ];
+// Keep the original level indexes so existing completion marks stay intact.
+const SCHOOL_LEVEL=LEVELS.length;
+LEVELS.push({group:'ШКОЛЬНЫЙ УРОК',name:'Деление на однозначное число',short:'Школьный урок',desc:'Сначала разбираем алгоритм в тетрадных клетках, затем решаем сами.',guided:[[72,3],[96,4],[168,4],[135,5],[306,3]],number:0});
+// Original practice examples, not a transcription of a particular textbook.
+const SCHOOL_PRACTICE=[[84,3],[248,4],[432,6],[560,7],[609,3],[804,4],[735,3],[527,4]];
 const KEY='division-notebook-5-progress';
 let done={};try{done=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
 let state={level:0,tasks:[],task:0,actions:[],step:0,drafts:{},status:'editing',message:'',hints:0,autoTimer:null};
 let lessonPadPreferred=false,lessonPadIndex=0;
 function isTouchLesson(){return window.matchMedia('(pointer:coarse)').matches;}
 const el=(id)=>document.getElementById(id);
+let schoolTheory=false,schoolDemoIndex=0,schoolStep=0,schoolChoice=null;
+const SCHOOL_DEMOS=[
+ {a:156,b:4,title:'Зачем берём сразу две цифры?',question:'Почему в начале берём 15, а не только 1?',options:['1 меньше 4, а 15 уже можно разделить на 4','Нужно всегда брать две цифры','Потому что 6 — последняя цифра'],correct:0,why:'Если первая цифра меньше делителя, присоединяем следующую. Так находим первое неполное делимое.'},
+ {a:408,b:4,title:'Куда записать ноль в частном?',question:'Почему ответ 102, а не 12?',options:['Ноль можно убрать только справа','Ноль означает, что каждому досталось 0 десятков','Ноль добавляют к любому ответу'],correct:1,why:'У каждого получилось 1 сотня, 0 десятков и 2 единицы. Если пропустить 0, изменятся разряды числа.'},
+ {a:725,b:3,title:'Что делать с остатком?',question:'Что делаем с последним остатком 2?',options:['Сносим ещё одну цифру, хотя их больше нет','Прибавляем 2 к частному','Оставляем 2 как остаток и проверяем: 241 × 3 + 2 = 725'],correct:2,why:'Цифры закончились, остаток меньше 3. Деление закончено; проверяем умножением и прибавлением остатка.'}
+];
+// Pure step model: the display and its explanations share the same arithmetic.
+function buildSchoolDemo(a,b){
+ const ds=String(a),stages=computeStages(a,b),first=stages[0],steps=[];
+ const push=(kind,title,body,stage=-1)=>steps.push({kind,title,body,stage});
+ push('setup','Записываем числа уголком','<b>'+a+'</b> — делимое (что делим). <b>'+b+'</b> — делитель (на сколько равных частей делим). Под делителем появятся цифры частного — сколько достанется каждой части.');
+ const place=['единиц','десятков','сотен','тысяч'];
+ const unit=place[ds.length-first.prefixLength];
+ const firstText=first.prefixLength>1?'Первая цифра '+ds[0]+' меньше '+b+': её одной не хватает. Присоединяем следующую цифру. ':'Первой цифры '+ds[0]+' уже достаточно. ';
+ push('prefix','Находим первое неполное делимое',firstText+'Берём <b>'+first.partial+'</b> ('+unit+'). Справа осталось '+(ds.length-first.prefixLength)+' цифр, значит, в частном будет <b>'+stages.length+' цифр</b>: по одной на каждый разряд, начиная с этого.',0);
+ for(const t of stages){
+  const i=t.index,unit=place[ds.length-1-t.idx];
+  if(i>0){const prev=stages[i-1];push('bring','Сносим ровно одну цифру','Осталось '+prev.rem+' '+place[ds.length-1-prev.idx]+'. Переходим к следующему разряду: '+prev.rem+' × 10 + '+t.bring+' = <b>'+t.partial+'</b>. Сносим цифру '+t.bring+' из исходного числа. '+(t.partial<b?'Число меньше делителя, но место в частном всё равно есть.':'Теперь делим новое неполное делимое.'),i);}
+  const inequality=t.q===0?b+' > '+t.partial:(t.q<9?(t.q+1)+' × '+b+' = '+((t.q+1)*b)+' — уже больше '+t.partial:'9 — самая большая цифра.');
+  push('q','Делим: подбираем одну цифру','Сколько раз '+b+' помещается в '+t.partial+' целиком? <b>'+t.q+'</b>, потому что '+t.q+' × '+b+' = '+t.product+' не больше '+t.partial+'. '+inequality+'. Записываем '+t.q+' в разряде '+unit+' частного.'+(t.q===0?' Ноль нельзя пропустить: он держит место разряда.':''),i);
+  push('product','Умножаем','Умножаем только что найденную цифру частного на делитель: <b>'+t.q+' × '+b+' = '+t.product+'</b>. Пишем '+t.product+' под неполным делимым, последняя цифра под последней.',i);
+  push('diff','Вычитаем и проверяем остаток','<b>'+t.partial+' − '+t.product+' = '+t.rem+'</b>. Осталось '+t.rem+'. '+t.rem+' < '+b+', значит цифру частного выбрали правильно. '+(i===stages.length-1?'Цифры закончились — это окончательный остаток.':'Есть ещё цифра — продолжаем.'),i);
+ }
+ const q=Math.floor(a/b),r=a%b;
+ push('verify','Проверяем всё деление','Частное <b>'+q+'</b>'+(r?', остаток <b>'+r+'</b>':', остаток 0')+'. Умножаем частное на делитель'+(r?' и прибавляем остаток':'')+': <b>'+q+' × '+b+(r?' + '+r:'')+' = '+a+'</b>. Получилось исходное делимое!');
+ return {ds,stages,steps,q,r};
+}
+function schoolFigure(d,model,index){
+ const {ds,stages,steps}=model,visible=steps.slice(0,index+1),cur=steps[index],n=ds.length;
+ const has=(kind,stage)=>visible.some(x=>x.kind===kind&&x.stage===stage);
+ const cell=(v,col,row,highlight=false)=>'<span class="grid-digit fixed '+(highlight?'school-highlight':'')+'" style="grid-column:'+col+';grid-row:'+row+'">'+v+'</span>';
+ let left='',right=cell(d.b,1,1,cur.kind==='setup');
+ for(let j=0;j<n;j++)left+=cell(ds[j],j+2,1,cur.kind==='setup'||cur.kind==='prefix'&&j<stages[0].prefixLength||cur.kind==='bring'&&j===stages[cur.stage].idx);
+ for(const t of stages){
+  const i=t.index,row=2+2*i,end=t.idx+2;
+  if(has('bring',i))left+=cell(t.bring,end,row-1,cur.kind==='bring'&&cur.stage===i);
+  if(has('q',i))right+=cell(t.q,i+1,2,cur.kind==='q'&&cur.stage===i);
+  if(has('product',i)){
+   const digits=String(t.product),start=end-digits.length+1;
+   left+=cell('−',start-1,row);
+   for(let j=0;j<digits.length;j++)left+=cell(digits[j],start+j,row,cur.kind==='product'&&cur.stage===i);
+   const lineStart=Math.max(2,end-String(t.partial).length+1);
+   left+='<span class="subtract-line" style="top:calc('+row+' * var(--cell) - 3px);left:calc('+(lineStart-1)+' * var(--cell));width:calc('+(end-lineStart+1)+' * var(--cell))"></span>';
+  }
+  if(has('diff',i))left+=cell(t.rem,end,row+1,cur.kind==='diff'&&cur.stage===i);
+ }
+ const rows=Math.max(3,3+2*Math.max(0,cur.stage),cur.kind==='verify'?1+2*stages.length:0);
+ return '<div class="division-figure"><div class="left-figure" style="--left-cols:'+(n+1)+';grid-template-rows:repeat('+rows+',var(--cell))">'+left+'</div><div class="right-figure" style="--right-cols:'+Math.max(2,stages.length)+';grid-template-rows:repeat(2,var(--cell))"><span class="corner-bar"></span>'+right+'</div></div>';
+}
+function openSchoolTheory(){
+ schoolTheory=true;schoolDemoIndex=0;schoolStep=0;schoolChoice=null;
+ state.actions=[];state.step=0;state.status='editing';renderSchoolTheory();
+}
+function renderSchoolTheory(){
+ const d=SCHOOL_DEMOS[schoolDemoIndex],model=buildSchoolDemo(d.a,d.b),quiz=schoolStep===model.steps.length;
+ const step=model.steps[Math.min(schoolStep,model.steps.length-1)],lastDemo=schoolDemoIndex===SCHOOL_DEMOS.length-1,correct=schoolChoice===d.correct;
+ el('sectionTitle').textContent='ШКОЛЬНЫЙ УРОК · 3 КЛАСС';
+ el('levelTitle').textContent='Деление в столбик на однозначное число';
+ el('levelDesc').textContent='Смотри, как меняется запись в уголке. Нажимай «Дальше» в своём темпе, затем ответь на вопрос и реши примеры сам.';
+ el('chapter').textContent='Теория · пример '+(schoolDemoIndex+1)+' из '+SCHOOL_DEMOS.length+' · '+(quiz?'проверка понимания':'шаг '+(schoolStep+1)+' из '+model.steps.length);
+ el('restart').textContent='↻ Сначала урока';
+ el('progressFill').style.width=(100*(schoolDemoIndex+(schoolStep+1)/(model.steps.length+1))/SCHOOL_DEMOS.length)+'%';
+ const cycle=[['q','1. Делим'],['product','2. Умножаем'],['diff','3. Вычитаем'],['bring','4. Сносим']];
+ let html='<div class="school-cycle">'+cycle.map(([kind,label])=>'<span class="'+(!quiz&&step.kind===kind?'active':'')+'">'+label+'</span>').join('')+'</div>';
+ html+='<h3 class="school-demo-title">'+d.a+' : '+d.b+' · '+d.title+'</h3><div class="school-work"><div class="notebook-box school-notebook"><div class="math-caption">Запись в тетради · выделен новый шаг</div>'+schoolFigure(d,model,Math.min(schoolStep,model.steps.length-1))+'</div><div class="school-explain">';
+ if(!quiz){html+='<div class="coach-label">ШАГ '+(schoolStep+1)+'</div><h3>'+step.title+'</h3><p>'+step.body+'</p>';}
+ else{html+='<div class="coach-label">МИНИ-ВОПРОС</div><h3>'+d.question+'</h3><div class="school-options">'+d.options.map((v,i)=>'<button class="ghost '+(schoolChoice===i?(correct?'school-correct':'school-wrong'):'')+'" data-school-choice="'+i+'" '+(correct?'disabled':'')+'>'+v+'</button>').join('')+'</div>';
+ if(schoolChoice!==null)html+='<div role="status" class="feedback '+(correct?'good':'bad')+'">'+(correct?'Верно! '+d.why:'Попробуй ещё раз. Посмотри на уголок или вернись на предыдущий шаг.')+'</div>';}
+ html+='</div></div><div class="school-controls"><button class="ghost" id="schoolPrev" '+(schoolDemoIndex===0&&schoolStep===0?'disabled':'')+'>← Назад</button>';
+ if(!quiz)html+='<button class="primary" id="schoolNext">'+(schoolStep===model.steps.length-1?'Проверить понимание →':'Следующий шаг →')+'</button>';
+ else html+='<button class="primary" id="schoolNext" '+(!correct?'disabled':'')+'>'+(lastDemo?'К тренировке →':'Следующий пример →')+'</button>';
+ html+='</div><div class="school-rule"><b>Запомни:</b> сначала ищем первое неполное делимое. Затем повторяем: делим, умножаем, вычитаем, сносим следующую цифру. Если цифр больше нет — останавливаемся и проверяем ответ. Остаток всегда меньше делителя.</div>';
+ el('mainContent').innerHTML=html;renderLevels();
+}
+function schoolNext(){
+ const d=SCHOOL_DEMOS[schoolDemoIndex],len=buildSchoolDemo(d.a,d.b).steps.length;
+ if(schoolStep<len){schoolStep++;schoolChoice=null;renderSchoolTheory();return;}
+ if(schoolChoice!==d.correct)return;
+ if(schoolDemoIndex+1<SCHOOL_DEMOS.length){schoolDemoIndex++;schoolStep=0;schoolChoice=null;renderSchoolTheory();return;}
+ schoolTheory=false;state.task=0;startTask();
+}
+function schoolPrev(){
+ if(schoolStep>0){schoolStep--;schoolChoice=null;}
+ else if(schoolDemoIndex>0){schoolDemoIndex--;const d=SCHOOL_DEMOS[schoolDemoIndex];schoolStep=buildSchoolDemo(d.a,d.b).steps.length;schoolChoice=d.correct;}
+ renderSchoolTheory();
+}
 function rand(min,max){return Math.floor(Math.random()*(max-min+1))+min}
 function pick(list){return list[rand(0,list.length-1)]}
 function gen(level){let a,b,q,r,attempts=0;while(attempts++<1000){
@@ -216,7 +323,7 @@ function gen(level){let a,b,q,r,attempts=0;while(attempts++<1000){
  if(level===5){b=rand(11,49);q=rand(10,70);a=b*q;if(a<100||a>999)continue}
  if(level===6){b=rand(11,49);q=rand(10,65);r=rand(1,b-1);a=b*q+r;if(a<100||a>999)continue}
  return[a,b];}return [168,7]}
-function makeTasks(level){const obj=LEVELS[level],tasks=obj.guided.map(([a,b])=>({a,b,guided:true}));for(let i=0;i<obj.number;i++){let t=gen(level),n=0;while(n++<40&&tasks.some(x=>x.a===t[0]&&x.b===t[1]))t=gen(level);tasks.push({a:t[0],b:t[1],guided:false})}return tasks}
+function makeTasks(level){const obj=LEVELS[level],tasks=obj.guided.map(([a,b])=>({a,b,guided:true}));if(level===SCHOOL_LEVEL)return tasks.concat(SCHOOL_PRACTICE.map(([a,b])=>({a,b,guided:false})));for(let i=0;i<obj.number;i++){let t=gen(level),n=0;while(n++<40&&tasks.some(x=>x.a===t[0]&&x.b===t[1]))t=gen(level);tasks.push({a:t[0],b:t[1],guided:false})}return tasks}
 function computeStages(a,b){let str=String(a),n=str.length,k=1;while(k<n&&Number(str.slice(0,k))<b)k++;const stages=[];let rem=0;for(let digitIndex=k-1;digitIndex<n;digitIndex++){
  const partial=(digitIndex===k-1)?Number(str.slice(0,k)):rem*10+Number(str[digitIndex]);
  const q=Math.floor(partial/b),product=q*b,r=partial-product;
@@ -278,7 +385,7 @@ function buildActions(a,b,checkOrder='auto'){
  actions.push(act('compare','compare','ok'));
  return {actions,stages,quotient,rest,parts,checkOrder}
 }
-function startLevel(level){hideLessonPad(true);clearTimeout(state.autoTimer);state.level=level;state.tasks=makeTasks(level);state.task=0;startTask();const selected=document.querySelector('.level-btn.active');if(selected && window.matchMedia('(max-width:1099px)').matches){try{selected.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})}catch(e){}}}
+function startLevel(level){hideLessonPad(true);clearTimeout(state.autoTimer);schoolTheory=false;state.level=level;state.tasks=makeTasks(level);state.task=0;if(level===SCHOOL_LEVEL){openSchoolTheory()}else{startTask()}const selected=document.querySelector('.level-btn.active');if(selected && window.matchMedia('(max-width:1099px)').matches){try{selected.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})}catch(e){}}}
 function startTask(){hideLessonPad(true);clearTimeout(state.autoTimer);let {a,b}=state.tasks[state.task];let result=buildActions(a,b);state={...state,...result,step:0,drafts:{},status:'editing',message:'',hints:0,autoTimer:null};render();if(!window.matchMedia('(pointer:coarse)').matches)focusCurrent();}
 function current(){return state.actions[state.step]}
 function isPast(action){return state.actions.indexOf(action)<state.step}
@@ -397,7 +504,7 @@ function context(action){
   return {title:first?'Начни с первой цифры слева':'Присоедини следующую цифру',body,topic:'Первое неполное делимое ищем слева направо — берём столько первых цифр, сколько нужно, чтобы число стало не меньше делителя (если это возможно).'};
  }
  case 'bringdown':return {title:'Сносим следующую цифру',body:`После вычитания осталось <em>${state.stages[s.index-1].rem}</em>. Теперь присоединяем справа следующую цифру исходного делимого — <em>${s.bring}</em>. Запиши её под соответствующим разрядом.`,topic:'Не пропускай цифры, даже если среди них есть 0.'};
- case 'qdigit':return {title:s.q===0?'Пишем 0 в частном':'Подбираем цифру частного',body:s.q===0?`Сейчас неполное делимое <em>${s.partial}</em> меньше ${b}. Для этого разряда частного записываем <em>0</em>. Ноль сохраняет правильный разряд.`:`Первое неполное делимое уже нашли: ${s.partial}. Сколько раз ${b} помещается в ${s.partial} целиком? Подбери <strong>одну цифру</strong>, чтобы произведение на делитель не было больше ${s.partial}.`,topic:s.index===0?'Не берём сразу всё многозначное делимое: сначала нашли его подходящее начало.':'После сноса цифры получаем новое неполное делимое.'};
+ case 'qdigit':return {title:s.q===0?'Пишем 0 в частном':'Подбираем цифру частного',body:s.q===0?`Сейчас неполное делимое <em>${s.partial}</em> меньше ${b}. Для этого разряда частного записываем <em>0</em>. Ноль сохраняет правильный разряд.`:`${s.index===0?'Первое':'Текущее'} неполное делимое: ${s.partial}. Сколько раз ${b} помещается в ${s.partial} целиком? Подбери <strong>одну цифру</strong>, чтобы произведение на делитель не было больше ${s.partial}.`,topic:s.index===0?'Не берём сразу всё многозначное делимое: сначала нашли его подходящее начало.':'После сноса цифры получаем новое неполное делимое.'};
  case 'product':return {title:'Записываем произведение для вычитания',body:`Умножь делитель ${b} на только что записанную цифру частного ${s.q}. Запиши ${s.product} строго под текущим неполным делимым, разряд под разрядом.`,topic:'Здесь умножаем делитель на ОДНУ цифру частного, а не на всё делимое.'};
  case 'difference':return {title:'Вычитаем',body:`Вычти произведение ${s.product} из неполного делимого ${s.partial}. Запиши разность под чертой.`,topic:`После вычитания остаток всегда меньше ${b}.`};
  case 'answerq':return {title:'Записываем частное',body:`Скопируй цифры частного из правой части уголка в строку ответа: <em>${state.quotient}</em>.`,topic:'Все цифры частного, включая нули, важны.'};
@@ -481,8 +588,8 @@ function renderTask(){const {a,b,guided}=state.tasks[state.task];let title=LEVEL
  el('mainContent').innerHTML=`<div class="question"><span class="qtext">Раздели ${a} на ${b}</span><span class="task-number">${guided?'Учебный':'Тренировочный'} пример ${state.task+1}/${state.tasks.length}</span></div><div class="math-surface"><div class="surface-header"><span class="light-dot"></span>Тетрадь · записываем число в каждой клетке<span class="surface-help">Подсвеченные клетки ждут ввода</span></div><div class="workbook ${state.step>=state.actions.findIndex(x=>x.id==='checkq')?'check-mode':''}"><div class="notebook-box" id="notebook"><div id="divisionContainer">${makeDivision()}</div></div>${renderCoach()}<div class="notebook-box check-notebook" id="multiplyContainer">${makeMultiply()}</div></div></div><div class="status-strip"><span><b>Ход:</b> ${labelFor(current())}</span><span class="keyboard-note">Цифры · Backspace · Enter</span></div>`;
  el('restart').textContent='↻ Начать уровень заново';renderLevels();}
 function renderFinished(){const {a,b}=state.tasks[state.task];const more=state.task+1<state.tasks.length;el('progressFill').style.width=`${((state.task+1)/state.tasks.length)*100}%`;el('mainContent').innerHTML=`<div class="summary"><h3>✓ Пример решён и проверен!</h3><p><strong>${a} : ${b} = ${state.quotient}${state.rest?' (ост. '+state.rest+')':''}</strong>. Обратная проверка: ${state.actions.find(x=>x.id==='checkq')?.value||state.quotient} × ${state.actions.find(x=>x.id==='checkd')?.value||b}${state.rest?' + '+state.rest:''} = ${a}. Отличная работа: ответ подтверждён письменными вычислениями.</p><div class="summary-actions"><button class="primary" id="nextTask">${more?'Следующий пример →':'Закончить уровень →'}</button><button class="ghost" id="sameTask">Повторить этот пример</button></div></div>`;renderLevels()}
-function renderLevelComplete(){done[String(state.level)]=true;try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}renderLevels();el('progressFill').style.width='100%';el('chapter').innerHTML='✓ Уровень пройден';el('mainContent').innerHTML=`<div class="level-complete"><div style="font-size:50px">🏆</div><h3>Уровень пройден!</h3><p>Ты научился записывать деление уголком и проверять каждый ответ. Следующий уровень чуть сложнее.</p><div class="summary-actions" style="justify-content:center"><button class="primary" id="goNextLevel">${state.level<LEVELS.length-1?'Перейти на следующий уровень →':'Пройти уровни заново ↻'}</button><button class="ghost" id="againLevel">Повторить уровень</button></div></div>`}
-function renderLevels(){const levels=LEVELS.map((l,i)=>{const group=i===0||LEVELS[i-1].group!==l.group?`<div class="side-group">${l.group}</div>`:'';return group+`<button class="level-btn ${state.level===i?'active':''}" data-level="${i}" title="${safe(l.name)}"><span class="level-num">${i+1}</span><span><span class="level-title">${safe(l.name)}</span><span class="level-short">${safe(l.short)}</span><span class="level-sub">${safe(l.desc)}</span></span>${done[String(i)]?'<span class="level-done">✓</span>':''}</button>`}).join('');el('levels').innerHTML=levels;}
+function renderLevelComplete(){done[String(state.level)]=true;try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}renderLevels();el('progressFill').style.width='100%';el('chapter').innerHTML='✓ Уровень пройден';el('mainContent').innerHTML=`<div class="level-complete"><div style="font-size:50px">🏆</div><h3>Уровень пройден!</h3><p>Ты научился записывать деление уголком и проверять каждый ответ. Следующий уровень чуть сложнее.</p><div class="summary-actions" style="justify-content:center"><button class="primary" id="goNextLevel">${state.level<SCHOOL_LEVEL-1?'Перейти на следующий уровень →':state.level===SCHOOL_LEVEL?'К другим урокам →':'Пройти уровни заново ↻'}</button><button class="ghost" id="againLevel">Повторить уровень</button></div></div>`}
+function renderLevels(){const order=[SCHOOL_LEVEL,...LEVELS.slice(0,SCHOOL_LEVEL).map((_,i)=>i)];const levels=order.map(i=>{const l=LEVELS[i];const group=i===SCHOOL_LEVEL||i===0||LEVELS[i-1].group!==l.group?`<div class="side-group">${l.group}</div>`:'';return group+`<button class="level-btn ${state.level===i?'active':''}" data-level="${i}" title="${safe(l.name)}"><span class="level-num">${i===SCHOOL_LEVEL?'★':i+1}</span><span><span class="level-title">${safe(l.name)}</span><span class="level-short">${safe(l.short)}</span><span class="level-sub">${safe(l.desc)}</span></span>${done[String(i)]?'<span class="level-done">✓</span>':''}</button>`}).join('');el('levels').innerHTML=levels;}
 function render(){if(state.step>=state.actions.length){hideLessonPad(true);renderFinished();return;}renderTask();syncLessonPad();}
 function focusCurrent(preferLast=false){const all=[...document.querySelectorAll('.digit-editor')];if(!all.length)return;const c=preferLast?all[all.length-1]:(all.find(x=>x.value==='')||all[0]);if(c){c.focus({preventScroll:true});if(c.select&&c.value)c.select();if(lessonPadPreferred)selectLessonCell(c,true)}}
 function enteredValue(action){let arr=draftArr(action);return arr.join('')}
@@ -535,10 +642,19 @@ function handleDigitInput(e){let target=e.target;if(!target.matches('.digit-edit
  if(val){const inputs=[...document.querySelectorAll('.digit-editor')],pos=inputs.indexOf(target);if(pos>=0&&pos<inputs.length-1){inputs[pos+1].focus({preventScroll:true});inputs[pos+1].select();if(lessonPadOpen())selectLessonCell(inputs[pos+1],true);}}
  if(action.type!=='checkq'&&allFilled(action))validate();}
 function pasteDigits(e){const target=e.target;if(!target.matches('.digit-editor'))return;e.preventDefault();const src=(e.clipboardData?.getData('text')||'').replace(/[^0-9]/g,'');if(!src)return;let inputs=[...document.querySelectorAll('.digit-editor')],start=inputs.indexOf(target);const act=current();if(!act)return;for(let i=0;i<src.length&&start+i<inputs.length;i++){inputs[start+i].value=src[i];draftArr(act)[start+i]=src[i]}if(act.type==='checkq'&&state.checkOrder==='auto'){decideFirstFactor();if(state.status==='editing')focusCurrent()}else if(allFilled(act))validate();else focusCurrent()}
-function keyInput(e){const target=e.target;if(target.matches('.digit-editor')){let inputs=[...document.querySelectorAll('.digit-editor')],index=inputs.indexOf(target),act=current();if(e.key==='Enter'){e.preventDefault();if(state.status==='success')nextAction();else validate()}else if(e.key==='Backspace'){e.preventDefault();lessonPadIndex=index;lessonBackspace();}else if(e.key==='ArrowLeft'&&index>0){e.preventDefault();inputs[index-1].focus();inputs[index-1].select()}else if(e.key==='ArrowRight'&&index+1<inputs.length){e.preventDefault();inputs[index+1].focus();inputs[index+1].select()}return}
+function keyInput(e){if(schoolTheory)return;const target=e.target;if(target.matches('.digit-editor')){let inputs=[...document.querySelectorAll('.digit-editor')],index=inputs.indexOf(target),act=current();if(e.key==='Enter'){e.preventDefault();if(state.status==='success')nextAction();else validate()}else if(e.key==='Backspace'){e.preventDefault();lessonPadIndex=index;lessonBackspace();}else if(e.key==='ArrowLeft'&&index>0){e.preventDefault();inputs[index-1].focus();inputs[index-1].select()}else if(e.key==='ArrowRight'&&index+1<inputs.length){e.preventDefault();inputs[index+1].focus();inputs[index+1].select()}return}
  if(e.key==='Enter'&&state.status==='success'){e.preventDefault();nextAction()}
  if((e.key==='Enter'||e.key===' ')&&target.matches('[data-edit]')){e.preventDefault();rewind(Number(target.dataset.edit))}}
 function tap(e){const t=e.target.closest('button,[data-edit]');if(!t)return;
+ if(t.id==='schoolShortcut'){startLevel(SCHOOL_LEVEL);return}
+ if(schoolTheory){
+  if(t.dataset.level!==undefined){startLevel(Number(t.dataset.level));return}
+  if(t.id==='restart'){startLevel(SCHOOL_LEVEL);return}
+  if(t.id==='schoolNext'){schoolNext();return}
+  if(t.id==='schoolPrev'){schoolPrev();return}
+  if(t.dataset.schoolChoice!==undefined){const d=SCHOOL_DEMOS[schoolDemoIndex];if(schoolChoice!==d.correct){schoolChoice=Number(t.dataset.schoolChoice);renderSchoolTheory()}return}
+  return;
+ }
  if(t.dataset.prefixLength!==undefined){
   const action=current();if(action?.type!=='prefix')return;
   const selected=Number(t.dataset.prefixLength);
@@ -555,7 +671,7 @@ function tap(e){const t=e.target.closest('button,[data-edit]');if(!t)return;
  if(t.id==='restart'||t.id==='againLevel'){startLevel(state.level);return}
  if(t.id==='sameTask'){startTask();return}
  if(t.id==='nextTask'){if(state.task+1<state.tasks.length){state.task++;startTask()}else renderLevelComplete();return}
- if(t.id==='goNextLevel'){startLevel(state.level<LEVELS.length-1?state.level+1:0);return}}
+ if(t.id==='goNextLevel'){startLevel(state.level<SCHOOL_LEVEL-1?state.level+1:0);return}}
 
 function scheduleLessonAdvance(){
  clearTimeout(state.autoTimer);
