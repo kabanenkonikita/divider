@@ -9,7 +9,7 @@ function runSchoolTests(source) {
  const scripts=[...source.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
  scripts.forEach(x=>new Function(x));
  const extract=(from,to)=>source.slice(source.indexOf(from),source.indexOf(to));
- const api=new Function(extract("function computeStages(","function act(")+extract("const SCHOOL_DEMOS=","function openSchoolTheory(")+"return {computeStages,buildSchoolDemo,schoolFigure,SCHOOL_DEMOS};")();
+ const api=new Function(extract("function computeStages(","function act(")+extract("const SCHOOL_DEMOS=","function openSchoolTheory(")+"return {computeStages,buildSchoolDemo,schoolFigure,SCHOOL_DEMOS,SCHOOL_DOT_TASKS,schoolDotInfo};")();
  for(let a=10;a<=999;a++)for(let b=2;b<=9;b++){
   const t=api.computeStages(a,b);
   assert(Number(t.map(x=>x.q).join(""))===Math.floor(a/b)&&t.at(-1).rem===a%b,"division arithmetic "+a+"/"+b);
@@ -39,6 +39,21 @@ function runSchoolTests(source) {
    assert(html().includes(m.steps[i].title),"shows step "+i+" for "+d.a);
    assert(!html().includes("NaN")&&!html().includes("undefined"),"valid frame");
    if(i===1){click("schoolPrev");assert(html().includes(m.steps[0].title),"back");click("schoolNext");}
+   if(m.steps[i].kind==="dotPractice"){
+    click("schoolNext");assert(html().includes("Тренируемся расставлять точки"),"dot practice cannot be skipped");
+    for(const [a,b] of api.SCHOOL_DOT_TASKS){
+     const info=api.schoolDotInfo(a,b);
+     assert(html().includes(a+" : "+b),"dot exercise displayed");
+     assert(info.n===String(Math.floor(a/b)).length,"dot count equals actual quotient length");
+     if(info.k>1){click("",{dotPrefix:"1"});assert(html().includes("Присоедини ещё"),"too small prefix feedback");}
+     else if(info.ds.length>1){click("",{dotPrefix:"2"});assert(html().includes("слишком много"),"too long prefix feedback");}
+     click("",{dotPrefix:String(info.k)});assert(html().includes("Первое неполное делимое: "+info.prefix),"prefix accepted");
+     if(info.ds.length>1){click("",{dotCount:String(info.n===1?2:1)});assert(html().includes("Посчитай оставшиеся"),"wrong count feedback");click("dotNext");assert(html().includes("Посчитай оставшиеся"),"wrong count blocks next");}
+     click("",{dotCount:String(info.n)});assert(html().includes("1 + "+(info.ds.length-info.k)+" = "+info.n),"correct count feedback");
+     click("dotNext");
+    }
+    assert(html().includes("Все 10 примеров пройдены"),"dot drill finished");
+   }
    click("schoolNext");
   }
   assert(html().includes(d.question),"quiz displayed");
