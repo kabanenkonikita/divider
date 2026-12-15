@@ -79,6 +79,13 @@ function runSchoolTests(source) {
  assert(api.buildSchoolDemo(408,4).stages.map(t=>t.q).join("")==="102","middle zero");
  assert(api.buildSchoolDemo(725,3).r===2,"remainder");
  assert(api.buildSchoolDemo(156,4).stages[0].partial===15,"prefix");
+ for(const [a,b,n,k] of [[536,4,3,1],[100,4,2,2],[408,4,3,1],[399,4,2,2],[400,4,3,1]]){
+  const m=api.buildSchoolDemo(a,b);
+  assert(m.stages.length===n&&m.stages[0].prefixLength===k,"quotient dot count "+a+"/"+b);
+ }
+ const m=api.buildSchoolDemo(536,4),i=m.steps.findIndex(x=>x.kind==="count");
+ const comparison=api.schoolFigure({a:536,b:4},m,i);
+ assert(comparison.includes("100 : 4")&&comparison.includes("2 точки")&&comparison.includes("3 точки"),"side-by-side dot comparison");
  return checks;
 }
 
