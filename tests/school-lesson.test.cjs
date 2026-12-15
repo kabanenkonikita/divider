@@ -30,7 +30,7 @@ function runSchoolTests(source) {
  assert(document.getElementById("levels").innerHTML.includes('data-level="0"'),"original level preserved");
  assert(document.getElementById("levels").innerHTML.includes("level-done"),"existing progress preserved");
  click("schoolShortcut");
- assert(state().level===7&&html().includes("156 : 4"),"new lesson opens");
+ assert(state().level===7&&html().includes("536 : 4"),"new lesson opens");
  assert(html().includes("Следующий шаг"),"step navigation");
  for(const d of api.SCHOOL_DEMOS){
   const m=api.buildSchoolDemo(d.a,d.b);
@@ -50,11 +50,19 @@ function runSchoolTests(source) {
   assert(html().includes("Верно!"),"right answer feedback");
   click("schoolNext");
  }
- assert(state().level===7&&state().task===0&&state().actions[0].value==="72","practice begins with first fixed example");
- assert(html().includes("Раздели 72 на 3"),"first practice shown");
+ assert(html().includes("375 : 3"),"textbook warmup begins");
+ const extras=new Function(source.slice(source.indexOf("const SCHOOL_BEFORE="),source.indexOf("function schoolExtraItems()"))+"return {SCHOOL_BEFORE,SCHOOL_AFTER};")();
+ for(const d of extras.SCHOOL_BEFORE){
+  assert(html().includes(d.q.replace(/&/g,"&amp;")),"warmup question");
+  click("",{extraChoice:String((d.correct+1)%3)});assert(html().includes("Попробуй ещё раз"),"warmup wrong");
+  click("extraNext");assert(html().includes("Попробуй ещё раз"),"warmup blocked");
+  click("",{extraChoice:String(d.correct)});assert(html().includes("Верно!"),"warmup correct");click("extraNext");
+ }
+ assert(state().level===7&&state().task===0&&state().actions[0].value==="375","practice begins with first textbook example");
+ assert(html().includes("Раздели 375 на 3"),"first practice shown");
  click("",{level:"2"});assert(state().level===2&&state().actions[0].value==="84","existing level still works");
  click("schoolShortcut");click("schoolNext");click("restart");
- assert(html().includes("Записываем числа уголком"),"restart theory");
+ assert(html().includes("Миссия: раздели шарики"),"restart theory");
  assert(api.buildSchoolDemo(408,4).stages.map(t=>t.q).join("")==="102","middle zero");
  assert(api.buildSchoolDemo(725,3).r===2,"remainder");
  assert(api.buildSchoolDemo(156,4).stages[0].partial===15,"prefix");
