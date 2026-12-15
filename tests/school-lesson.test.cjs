@@ -60,6 +60,19 @@ function runSchoolTests(source) {
  }
  assert(state().level===7&&state().task===0&&state().actions[0].value==="375","practice begins with first textbook example");
  assert(html().includes("Раздели 375 на 3"),"first practice shown");
+ const expected=[[375,3],[134,2],[256,4],[792,6],[623,7],[378,9],[475,5],[536,8],[672,2],[672,8],[354,3],[354,6],[476,4],[476,7],[855,5],[855,9],[912,6],[912,8]];
+ for(const [a,b] of expected){
+  assert(state().actions[0].value===String(a)&&state().actions[1].value===String(b),"textbook pair "+a+"/"+b);
+  assert(a%b===0,"exact division");
+  // Simulate the summary's next button to test the route across all tasks.
+  click("nextTask");
+ }
+ for(const d of extras.SCHOOL_AFTER){
+  assert(html().includes(d.q),"follow-up question");
+  click("",{extraChoice:String(d.correct)});assert(html().includes("Верно!"),"follow-up correct");
+  click("extraNext");
+ }
+ assert(html().includes("Уровень пройден"),"school lesson complete");
  click("",{level:"2"});assert(state().level===2&&state().actions[0].value==="84","existing level still works");
  click("schoolShortcut");click("schoolNext");click("restart");
  assert(html().includes("Миссия: раздели шарики"),"restart theory");
