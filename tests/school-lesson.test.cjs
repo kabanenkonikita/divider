@@ -1,0 +1,64 @@
+'use strict';
+const fs=require('node:fs');
+const path=require('node:path');
+const test=require('node:test');
+
+function runSchoolTests(source) {
+ let checks=0;
+ const assert=(v,msg)=>{checks++;if(!v)throw new Error(msg)};
+ const scripts=[...source.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
+ scripts.forEach(x=>new Function(x));
+ const extract=(from,to)=>source.slice(source.indexOf(from),source.indexOf(to));
+ const api=new Function(extract("function computeStages(","function act(")+extract("const SCHOOL_DEMOS=","function openSchoolTheory(")+"return {computeStages,buildSchoolDemo,schoolFigure,SCHOOL_DEMOS};")();
+ for(let a=10;a<=999;a++)for(let b=2;b<=9;b++){
+  const t=api.computeStages(a,b);
+  assert(Number(t.map(x=>x.q).join(""))===Math.floor(a/b)&&t.at(-1).rem===a%b,"division arithmetic "+a+"/"+b);
+ }
+ const nodes=new Map(),listeners={};
+ const document={
+  getElementById(id){if(!nodes.has(id))nodes.set(id,{innerHTML:"",textContent:"",style:{},hidden:false,addEventListener(){}});return nodes.get(id)},
+  querySelector(){return null},querySelectorAll(){return []},
+  addEventListener(type,handler){(listeners[type]??=[]).push(handler)},
+  body:{classList:{add(){},remove(){}}}
+ };
+ const window={matchMedia(){return {matches:true}}};
+ const storage={getItem(){return '{"0":true}'},setItem(){}};
+ new Function("document","window","localStorage","clearTimeout","setTimeout",scripts[0])(document,window,storage,()=>{},()=>{});
+ const state=()=>window.__trainerDebug.getState(),html=()=>document.getElementById("mainContent").innerHTML;
+ const click=(id,dataset={})=>{const t={id,dataset,closest(selector){return selector==="button,[data-edit]"?this:null}};listeners.click.forEach(fn=>fn({target:t}))};
+ assert(state().level===0,"original start");
+ assert(document.getElementById("levels").innerHTML.includes('data-level="0"'),"original level preserved");
+ assert(document.getElementById("levels").innerHTML.includes("level-done"),"existing progress preserved");
+ click("schoolShortcut");
+ assert(state().level===7&&html().includes("156 : 4"),"new lesson opens");
+ assert(html().includes("Следующий шаг"),"step navigation");
+ for(const d of api.SCHOOL_DEMOS){
+  const m=api.buildSchoolDemo(d.a,d.b);
+  assert(m.q*d.b+m.r===d.a,"demo arithmetic");
+  for(let i=0;i<m.steps.length;i++){
+   assert(html().includes(m.steps[i].title),"shows step "+i+" for "+d.a);
+   assert(!html().includes("NaN")&&!html().includes("undefined"),"valid frame");
+   if(i===1){click("schoolPrev");assert(html().includes(m.steps[0].title),"back");click("schoolNext");}
+   click("schoolNext");
+  }
+  assert(html().includes(d.question),"quiz displayed");
+  click("schoolNext");assert(html().includes(d.question),"quiz cannot be skipped");
+  click("",{schoolChoice:String((d.correct+1)%3)});
+  assert(html().includes("Попробуй ещё раз"),"wrong answer feedback");
+  click("schoolNext");assert(html().includes(d.question),"wrong answer blocks next");
+  click("",{schoolChoice:String(d.correct)});
+  assert(html().includes("Верно!"),"right answer feedback");
+  click("schoolNext");
+ }
+ assert(state().level===7&&state().task===0&&state().actions[0].value==="72","practice begins with first fixed example");
+ assert(html().includes("Раздели 72 на 3"),"first practice shown");
+ click("",{level:"2"});assert(state().level===2&&state().actions[0].value==="84","existing level still works");
+ click("schoolShortcut");click("schoolNext");click("restart");
+ assert(html().includes("Записываем числа уголком"),"restart theory");
+ assert(api.buildSchoolDemo(408,4).stages.map(t=>t.q).join("")==="102","middle zero");
+ assert(api.buildSchoolDemo(725,3).r===2,"remainder");
+ assert(api.buildSchoolDemo(156,4).stages[0].partial===15,"prefix");
+ return checks;
+}
+
+test('school lesson arithmetic, navigation and existing levels',()=>{const source=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');console.log('Assertions:',runSchoolTests(source));});
