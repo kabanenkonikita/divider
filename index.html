@@ -186,11 +186,12 @@ body.lesson-dock-open .shell{padding-bottom:280px}
 .school-rule{font-size:14px;background:#f4f8fe;border:1px solid #d9e6fa;padding:12px;border-radius:11px;color:#355478}
 @media(max-width:739px){.school-work{grid-template-columns:minmax(0,1fr)}.school-cycle span{font-size:10px}.school-notebook{min-height:130px;--cell:clamp(30px,10vw,40px)}.school-explain{padding:12px}.school-explain h3{font-size:17px}.school-explain p{font-size:14px}.school-demo-title{font-size:16px}.school-rule{font-size:12px}}
 .school-story{background:#fff;border:1px solid #d6e5fa;border-radius:12px;padding:12px;font-size:15px;display:grid;gap:9px;text-align:center}.school-objects{font-size:24px;letter-spacing:4px;overflow-wrap:anywhere}.school-recipients{border-radius:10px;padding:10px;background:#e4f3ff;font-size:17px}.school-exchange{color:#2064dd;font-weight:800;font-size:13px}.school-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.school-sum span{border:1px solid #c1d7f5;background:#eff6ff;border-radius:9px;padding:6px}.school-error-diagrams{display:flex;gap:16px;flex-wrap:wrap;margin:10px 0}.school-error-diagrams pre{margin:0;background:white;padding:12px;border-radius:8px;font:700 17px/1.4 monospace}
+.dot-compare{margin:14px 0 0;padding:10px;background:#fff;border:1px solid #c9dcf7;border-radius:12px;text-align:center}.dot-caption{font-size:12px;font-weight:800;color:#45658a;margin-bottom:8px}.dot-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dot-card{background:#f5f9ff;padding:8px 4px;border-radius:9px;font-size:13px}.dot-groups,.dot-arrows,.dot-slots{display:flex;justify-content:center;gap:5px;margin-top:3px}.dot-groups span,.dot-arrows span,.dot-slots span{display:grid;place-items:center;min-width:25px;height:25px;border-radius:5px;font-weight:800}.dot-groups span{background:#e5edf8;color:#314d73}.dot-groups span.dot-prefix{background:#dcecff;border:1px solid #6b9eea;color:#1458bf}.dot-arrows span{color:#6d87aa}.dot-slots span{color:#2164dd}.dot-card>b:last-child{display:block;margin-top:5px}
 </style>
 </head>
 <body>
 <div class="shell">
- <header class="top"><div class="brand"><div class="brand-icon">÷</div><div><h1>Деление уголком</h1><p>Настоящие тетрадные клетки · сначала учимся, потом решаем сами</p></div></div><span class="pill">Версия 5.9 · урок 6</span></header>
+ <header class="top"><div class="brand"><div class="brand-icon">÷</div><div><h1>Деление уголком</h1><p>Настоящие тетрадные клетки · сначала учимся, потом решаем сами</p></div></div><span class="pill">Версия 5.9.1 · урок 6</span></header>
  <nav class="mode-nav" aria-label="Выбор режима"><span class="mode-now">📘 Уроки и объяснения</span><button class="mode-action" id="schoolShortcut" type="button">★ Пропустил урок? Начни здесь</button><a class="mode-action" href="./practice.html">✏️ Свободная тренировка: 1–7 цифр на 1–4 цифры →</a></nav>
  <div class="layout"><aside class="sidebar"><div class="sidebar-top">Путь обучения</div><div class="level-list" id="levels"></div><div class="side-bottom">Все цифры вводятся <b>прямо в клетках</b>. Ошибку можно исправить. Каждый пример заканчивается проверкой умножением.</div></aside>
  <main class="main"><div class="eyebrow" id="sectionTitle"></div><h2 id="levelTitle"></h2><p class="lede" id="levelDesc"></p><div class="toolbar"><div class="chapter" id="chapter"></div><button class="minor-button" id="restart">↻ Начать уровень заново</button></div><div class="progress"><span id="progressFill"></span></div><section id="mainContent" aria-live="polite"></section></main></div>
@@ -248,8 +249,8 @@ function buildSchoolDemo(a,b){
  const place=['единиц','десятков','сотен','тысяч'];
  const unit=place[ds.length-first.prefixLength];
  const firstText=first.prefixLength>1?'Первая цифра '+ds[0]+' меньше '+b+': её одной не хватает. Присоединяем следующую цифру. ':'Первой цифры '+ds[0]+' уже достаточно. ';
- push('prefix','Находим первое неполное делимое',firstText+'Берём <b>'+first.partial+'</b> (разряд '+unit+'). Количество цифр справа: '+(ds.length-first.prefixLength)+'. Количество цифр частного: <b>'+stages.length+'</b> — по одной на каждый разряд, начиная с этого.',0);
- push('count','Отмечаем число цифр частного','Поставь под делителем '+stages.length+' точки: столько цифр будет в ответе. Первая точка — разряд '+unit+', остальные — каждый следующий разряд. Это поможет не потерять ни одной цифры.',0);
+ push('prefix','Находим первое неполное делимое',firstText+'Берём <b>'+first.partial+'</b> (разряд '+unit+'). Это начало деления: всё, что мы взяли слева, даст только <b>одну</b> первую цифру ответа. Каждая ещё не взятая цифра справа даст ещё одну цифру ответа.',0);
+ push('count','Отмечаем число цифр частного','Точки — это места для будущих цифр ответа, а не сами цифры. <b>Правило: одна точка за всё первое неполное делимое и ещё по одной за каждую оставшуюся справа цифру.</b> Здесь берём '+first.partial+', справа осталось '+(ds.length-first.prefixLength)+'. Получаем: 1 + '+(ds.length-first.prefixLength)+' = <b>'+stages.length+'</b>. Столько точек ставим под делителем.'+(a===536&&b===4?'<br><br>Сравни со 100 : 4: 1 меньше 4, поэтому начинаем с 10. За 10 ставим одну точку, за оставшийся 0 — ещё одну. Всего две точки, а не три. Деление начнётся с десятков, а не с сотен.':''),0);
  for(const t of stages){
   const i=t.index,unit=place[ds.length-1-t.idx];
   if(i>0){const prev=stages[i-1];push('bring','Сносим ровно одну цифру','Остаток в разряде '+place[ds.length-1-prev.idx]+': '+prev.rem+'. Переходим к следующему разряду: '+prev.rem+' × 10 + '+t.bring+' = <b>'+t.partial+'</b>. Сносим цифру '+t.bring+' из исходного числа. '+(t.partial<b?'Число меньше делителя, но место в частном всё равно есть.':'Теперь делим новое неполное делимое.'),i);}
@@ -267,7 +268,7 @@ function schoolFigure(d,model,index){
  const has=(kind,stage)=>visible.some(x=>x.kind===kind&&x.stage===stage);
  const cell=(v,col,row,highlight=false)=>'<span class="grid-digit fixed '+(highlight?'school-highlight':'')+'" style="grid-column:'+col+';grid-row:'+row+'">'+v+'</span>';
  let left='',right=cell(d.b,1,1,cur.kind==='setup');
- for(let j=0;j<n;j++)left+=cell(ds[j],j+2,1,cur.kind==='setup'||cur.kind==='prefix'&&j<stages[0].prefixLength||cur.kind==='bring'&&j===stages[cur.stage].idx);
+ for(let j=0;j<n;j++)left+=cell(ds[j],j+2,1,cur.kind==='setup'||(cur.kind==='prefix'||cur.kind==='count')&&j<stages[0].prefixLength||cur.kind==='bring'&&j===stages[cur.stage].idx);
  for(const t of stages){
   const i=t.index,row=2+2*i,end=t.idx+2;
   if(has('bring',i))left+=cell(t.bring,end,row-1,cur.kind==='bring'&&cur.stage===i);
@@ -288,7 +289,14 @@ function schoolFigure(d,model,index){
   return '<div class="school-story"><div>📦 5 сотен → 1 каждому, 1 осталась</div><div class="school-exchange">↓ 1 сотня = 10 десятков</div><div>🛍️ 13 десятков → 3 каждому, 1 остался</div><div class="school-exchange">↓ 1 десяток = 10 единиц</div><div>🎈 16 единиц → 4 каждому, 0 осталось</div><div class="school-recipients"><b>134</b> шарика каждому</div></div>';
  }
  const rows=Math.max(3,3+2*Math.max(0,cur.stage),cur.kind==='verify'?1+2*stages.length:0);
- return '<div class="division-figure"><div class="left-figure" style="--left-cols:'+(n+1)+';grid-template-rows:repeat('+rows+',var(--cell))">'+left+'</div><div class="right-figure" style="--right-cols:'+Math.max(2,stages.length)+';grid-template-rows:repeat(2,var(--cell))"><span class="corner-bar"></span>'+right+'</div></div>';
+ return '<div class="division-figure"><div class="left-figure" style="--left-cols:'+(n+1)+';grid-template-rows:repeat('+rows+',var(--cell))">'+left+'</div><div class="right-figure" style="--right-cols:'+Math.max(2,stages.length)+';grid-template-rows:repeat(2,var(--cell))"><span class="corner-bar"></span>'+right+'</div></div>'+(cur.kind==='count'&&d.a===536&&d.b===4?schoolDotComparison():'');
+}
+function schoolDotComparison(){
+ const card=(a,b)=>{
+  const ds=String(a),k=computeStages(a,b)[0].prefixLength,n=ds.length-k+1;
+  return '<div class="dot-card"><b>'+a+' : '+b+'</b><div class="dot-groups"><span class="dot-prefix">'+ds.slice(0,k)+'</span>'+ds.slice(k).split('').map(c=>'<span>'+c+'</span>').join('')+'</div><div class="dot-arrows">'+Array(n).fill('<span>↓</span>').join('')+'</div><div class="dot-slots">'+Array(n).fill('<span>●</span>').join('')+'</div><b>'+n+' '+'точки'+'</b></div>';
+ };
+ return '<div class="dot-compare"><div class="dot-caption">Одна группа → одна цифра частного</div><div class="dot-cards">'+card(536,4)+card(100,4)+'</div></div>';
 }
 function openSchoolTheory(){
  schoolTheory=true;schoolDemoIndex=0;schoolStep=0;schoolChoice=null;
@@ -330,6 +338,7 @@ const SCHOOL_BEFORE=[
  {label:'№ 2 · способ 2',q:'134 : 2. Одной сотни на двоих не хватает. Что делим дальше?',options:['3 десятка','13 десятков','14 десятков'],correct:1,why:'1 сотня = 10 десятков. 13 десятков : 2 = 6 десятков (остаток 1 десяток). 14 единиц : 2 = 7. Ответ 67.'},
  {label:'№ 2 · способ 1',q:'256 : 4. Как разложить 256, чтобы каждое слагаемое делилось на 4?',options:['200 + 50 + 6','200 + 40 + 16','250 + 6'],correct:1,why:'200 : 4 = 50, 40 : 4 = 10, 16 : 4 = 4. Ответ 64.'},
  {label:'№ 2 · способ 2',q:'256 : 4. Разменяли 2 сотни и получили 25 десятков. Раздали по 6 десятков. Сколько единиц осталось разделить?',options:['6','16','26'],correct:1,why:'25 − 24 = 1 десяток. Это 10 единиц. 10 + 6 = 16; 16 : 4 = 4. Ответ 64.'},
+ {label:'Проверка правила точек',q:'Сколько цифр будет в частном 100 : 4, ещё до вычисления ответа?',options:['1 цифра','2 цифры','3 цифры'],correct:1,why:'1 меньше 4, берём 10 — это одна цифра частного. Справа остался 0 — ещё одна цифра. Всего 2. Проверка: 100 : 4 = 25.'},
  {label:'№ 3 · найди ошибку',q:'Два ученика делят 225 : 3. Один записал 615, второй 75. Кто прав?',figure:'<div class="school-error-diagrams"><pre> 225│3\n−18 ├───\n ── │615\n  4\n −3\n  ─\n  15\n −15\n  ──\n   0</pre><pre> 225│3\n−21 ├──\n ── │75\n  15\n −15\n  ──\n   0</pre></div>',options:['Первый: остаток 4 допустим','Второй: 22 : 3 = 7 (ост. 1)','Оба: ведь в конце 0'],correct:1,why:'В первом решении 22 − 18 = 4, а 4 не меньше 3. Нужна цифра 7, так как 7 × 3 = 21. Остаток 1. Проверка: 75 × 3 = 225.'},
  {label:'№ 4а · связь деления и умножения',q:'Какие четыре равенства можно составить из чисел 7, 5, 35?',options:['7 × 5 = 35; 5 × 7 = 35; 35 : 7 = 5; 35 : 5 = 7','7 × 5 = 35; 35 : 7 = 7; 35 : 5 = 5; 5 × 7 = 35','35 : 7 = 5; 35 : 5 = 7; 7 + 5 = 35; 5 + 7 = 35'],correct:0,why:'Чтобы проверить деление, умножь частное на делитель. Если есть остаток, прибавь его.'}
 ];
